@@ -1,40 +1,40 @@
-# Crafting Cards — Architecture
+# Crafting Cards — Arquitectura
 
-## Current development phase
+## Fase actual de desarrollo
 
-Phase 1: architecture and project foundation.
+Fase 1: arquitectura y estructura base del proyecto.
 
-## Main folders
+## Carpetas principales
 
-- `scripts/core/`: game state and high-level coordination.
-- `scripts/data/`: reusable definitions for materials, recipes, and cards.
-- `scripts/cards/`: runtime card instances and card-related behavior.
-- `scripts/players/`: player state and hand management.
-- `scripts/turns/`: turn flow (to be implemented).
-- `scripts/crafting/`: recipe validation and crafting actions (to be implemented).
-- `scripts/special_cards/`: enchantments and gold cards (to be implemented).
-- `scripts/ai/`: opponent decision-making (to be implemented).
-- `scripts/interface/`: UI scenes and scripts (to be implemented).
-- `scenes/`: Godot scenes.
-- `assets/`: visual and audio assets.
+- `scripts/core/`: estado de la partida y coordinación general.
+- `scripts/data/`: definiciones reutilizables de materiales, recetas y cartas.
+- `scripts/cards/`: instancias de cartas durante la partida y lógica relacionada.
+- `scripts/players/`: estado de los jugadores y gestión de sus manos.
+- `scripts/turns/`: flujo de turnos (pendiente de implementar).
+- `scripts/crafting/`: validación de recetas y acciones de fabricación (pendiente de implementar).
+- `scripts/special_cards/`: encantamientos y cartas de oro (pendiente de implementar).
+- `scripts/ai/`: toma de decisiones del oponente (pendiente de implementar).
+- `scripts/interface/`: escenas y scripts de la interfaz (pendiente de implementar).
+- `scenes/`: escenas de Godot.
+- `assets/`: recursos visuales y de audio.
 
-## Design rules represented in code
+## Reglas de diseño reflejadas en el código
 
-- One shared deck contains 39 cards.
-- Both players have a maximum hand size of 10.
-- There are six material definitions and nine recipes.
-- Enchantment cards are linked to a recipe/object identifier.
-- Scores are stored as integer half-points (`score_x2`) to avoid floating-point rounding.
-- The initial game state has two players and a shuffled shared deck.
+- El mazo compartido contiene 39 cartas.
+- Cada jugador puede tener un máximo de 10 cartas en la mano.
+- Hay seis definiciones de materiales y nueve recetas.
+- Las cartas de encantamiento están vinculadas al identificador de una receta/objeto.
+- Las puntuaciones se almacenan como números enteros que representan medios puntos (`score_x2`) para evitar errores de redondeo.
+- El estado inicial de la partida contiene dos jugadores y un mazo compartido barajado.
 
-## Deliberately not implemented yet
+## Sistemas que todavía no están implementados
 
-- Drawing and discarding cards.
-- Turn timers and automatic actions.
-- Crafting and permanent material consumption.
-- Enchantment resolution and object sacrifice.
-- Gold-card effects.
-- End-of-game and tie resolution.
-- Local/online multiplayer and AI.
+- Robar y descartar cartas.
+- Temporizadores de turno y acciones automáticas.
+- Fabricación de objetos y consumo permanente de materiales.
+- Resolución de encantamientos y sacrificio de objetos.
+- Efectos de las cartas de oro.
+- Final de la partida y resolución de empates.
+- Multijugador local/en línea e inteligencia artificial.
 
-These systems will be added in their corresponding development phases after the remaining rule details have been finalized.
+Estos sistemas se incorporarán en sus respectivas fases de desarrollo, una vez que se hayan concretado los detalles de las reglas que todavía están pendientes.
