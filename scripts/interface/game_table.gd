@@ -177,7 +177,6 @@ func _refresh_interface() -> void:
 
 			card_button.custom_minimum_size = Vector2(145, 76)
 			card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			card_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			card_button.disabled = player_index != game_state.active_player_index
 			card_button.pressed.connect(_on_card_pressed.bind(player_index, card_index))
 			hand_grid.add_child(card_button)
@@ -272,6 +271,9 @@ func _on_discard_pressed() -> void:
 
 
 func _on_initialization_failed(errors: Array[String]) -> void:
-	status_label.text = "No se pudo iniciar la partida: " + " ".join(errors)
+	if errors.is_empty():
+		status_label.text = "No se pudo iniciar la partida."
+	else:
+		status_label.text = "No se pudo iniciar la partida: " + errors[0]
 	draw_button.disabled = true
 	discard_button.disabled = true
