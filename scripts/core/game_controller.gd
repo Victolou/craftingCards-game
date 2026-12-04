@@ -13,6 +13,9 @@ func _ready() -> void:
 
 
 func initialize_game() -> bool:
+	if deck_manager == null:
+		deck_manager = DeckManager.new()
+
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
 		initialization_failed.emit(catalog_errors)
@@ -36,20 +39,20 @@ func initialize_game() -> bool:
 
 func draw_card_for_player(player: PlayerState) -> CardInstance:
 	if deck_manager == null:
-		return null
+		deck_manager = DeckManager.new()
 
 	return deck_manager.draw_card(game_state, player)
 
 
 func discard_card_from_player(player: PlayerState, hand_index: int) -> CardInstance:
 	if deck_manager == null:
-		return null
+		deck_manager = DeckManager.new()
 
 	return deck_manager.discard_card(game_state, player, hand_index)
 
 
 func discard_last_card_from_player(player: PlayerState) -> CardInstance:
 	if deck_manager == null:
-		return null
+		deck_manager = DeckManager.new()
 
 	return deck_manager.discard_last_card(game_state, player)
