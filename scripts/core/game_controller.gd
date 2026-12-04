@@ -5,6 +5,11 @@ signal game_initialized(game_state: GameState)
 signal initialization_failed(errors: Array[String])
 
 var game_state: GameState
+var deck_manager: DeckManager
+
+
+func _ready() -> void:
+	deck_manager = DeckManager.new()
 
 
 func initialize_game() -> bool:
@@ -17,7 +22,34 @@ func initialize_game() -> bool:
 	game_state.players.append(PlayerState.new(1, "Jugador 1"))
 	game_state.players.append(PlayerState.new(2, "Jugador 2"))
 	game_state.deck = GameCatalog.create_deck()
-	game_state.deck.shuffle()
+
+	deck_manager.shuffle_deck(game_state)
+	if not deck_manager.deal_initial_hands(game_state):
+		var errors: Array[String] = ["No se pudieron repartir las manos iniciales."]
+		initialization_failed.emit(errors)
+		game_state = null
+		return false
 
 	game_initialized.emit(game_state)
 	return true
+
+
+func draw_card_for_player(player: PlayerState) -> CardInstance:
+	if deck_manager == null:
+		return null
+
+	return deck_manager.draw_card(game_state, player)
+
+
+func discard_card_from_player(player: PlayerState, hand_index: int) -> CardInstance:
+	if deck_manager == null:
+		return null
+
+	return deck_manager.discard_card(game_state, player, hand_index)
+
+
+func discard_last_card_from_player(player: PlayerState) -> CardInstance:
+	if deck_manager == null:
+		return null
+
+	return deck_manager.discard_last_card(game_state, player)
