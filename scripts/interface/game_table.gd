@@ -201,9 +201,9 @@ func _get_card_display_text(card: CardInstance) -> String:
 
 	match definition.card_type:
 		CardDefinition.CardType.MATERIAL:
-			description += "\nMaterial · %s puntos" % str(float(definition.points_x2) / 2.0)
+			description += "\nMaterial"
 		CardDefinition.CardType.ENCHANTMENT:
-			description += "\nEncantamiento · +4 puntos"
+			description += "\nEncantamiento"
 		CardDefinition.CardType.GOLD:
 			description += "\nMoneda · -3 puntos y roba 2"
 
