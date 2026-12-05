@@ -1,0 +1,74 @@
+class_name EnchantmentManager
+extends RefCounted
+
+const ENCHANTMENT_POINTS_X2: int = 8
+const VICTORY_SCORE_X2: int = 70
+
+var last_error: String = ""
+
+
+func can_enchant(game_state: GameState, player: PlayerState, enchantment_card: CardInstance) -> bool:
+	if game_state == null or player == null or enchantment_card == null:
+		return false
+
+	if game_state.is_game_over or not game_state.players.has(player):
+		return false
+
+	if not player.hand.has(enchantment_card) or enchantment_card.definition == null:
+		return false
+
+	if enchantment_card.definition.card_type != CardDefinition.CardType.ENCHANTMENT:
+		return false
+
+	var target_object: CraftedObject = game_state.last_crafted_object
+	if target_object == null or not game_state.crafted_objects.has(target_object):
+		return false
+
+	return enchantment_card.definition.recipe_id == target_object.recipe_id
+
+
+func enchant_last_crafted_object(game_state: GameState, player: PlayerState, enchantment_card: CardInstance) -> bool:
+	last_error = ""
+
+	if game_state == null or player == null:
+		last_error = "No se ha podido acceder a la partida o al jugador."
+		return false
+
+	if game_state.is_game_over:
+		last_error = "La partida ya ha terminado."
+		return false
+
+	if not game_state.players.has(player):
+		last_error = "El jugador no pertenece a esta partida."
+		return false
+
+	if enchantment_card == null or enchantment_card.definition == null:
+		last_error = "No se ha seleccionado una carta de encantamiento válida."
+		return false
+
+	if not player.hand.has(enchantment_card):
+		last_error = "La carta de encantamiento ya no está en tu mano."
+		return false
+
+	if enchantment_card.definition.card_type != CardDefinition.CardType.ENCHANTMENT:
+		last_error = "La carta seleccionada no es un encantamiento."
+		return false
+
+	var target_object: CraftedObject = game_state.last_crafted_object
+	if target_object == null or not game_state.crafted_objects.has(target_object):
+		last_error = "No hay un último objeto fabricado disponible para encantar."
+		return false
+
+	if enchantment_card.definition.recipe_id != target_object.recipe_id:
+		last_error = "Este encantamiento no corresponde al último objeto fabricado."
+		return false
+
+	player.hand.erase(enchantment_card)
+	game_state.crafted_objects.erase(target_object)
+	player.add_points(ENCHANTMENT_POINTS_X2)
+
+	if player.score_x2 >= VICTORY_SCORE_X2:
+		game_state.is_game_over = true
+		game_state.winner_player_id = player.player_id
+
+	return true
