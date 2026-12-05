@@ -157,7 +157,7 @@ func _get_recipe_material_text(recipe: RecipeDefinition) -> String:
 	for material in GameCatalog.get_material_definitions():
 		material_names[material.material_id] = material.display_name
 
-	var requirements: Array[String] = []
+	var requirements := PackedStringArray()
 
 	for material_id in recipe.required_materials:
 		var material_name: String = material_names.get(material_id, "Material")
@@ -237,7 +237,7 @@ func _refresh_interface() -> void:
 			recipe_button.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
 			recipe_button.disabled = game_state.is_game_over or not game_controller.can_craft_recipe_for_player(active_player, recipe.recipe_id)
 
-	var crafted_names: Array[String] = []
+	var crafted_names := PackedStringArray()
 	for crafted_object in game_state.crafted_objects:
 		var owner_name: String = "Jugador desconocido"
 		for player in game_state.players:
