@@ -21,6 +21,7 @@ var completion_button: Button
 var undo_button: Button
 var draw_button: Button
 var discard_button: Button
+var enchantment_button: Button
 
 var selected_cards: Array[CardInstance] = []
 var has_drawn_this_turn: bool = false
@@ -201,6 +202,12 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	completion_button.pressed.connect(_on_complete_pressed)
 	completion_actions.add_child(completion_button)
 
+	enchantment_button = Button.new()
+	enchantment_button.text = "Usar encantamiento"
+	enchantment_button.custom_minimum_size = Vector2(0, 42)
+	enchantment_button.pressed.connect(_on_enchantment_pressed)
+	completion_actions.add_child(enchantment_button)
+
 
 func _create_hand_area(parent: VBoxContainer) -> void:
 	var hand_panel := PanelContainer.new()
@@ -377,6 +384,11 @@ func _refresh_interface() -> void:
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over
 	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over
 	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over
+	enchantment_button.disabled = true
+	if selected_cards.size() == 1 and not game_state.is_game_over:
+		var selected_definition: CardDefinition = selected_cards[0].definition
+		if selected_definition != null and selected_definition.card_type == CardDefinition.CardType.ENCHANTMENT:
+			enchantment_button.disabled = not game_controller.can_enchant_last_object_for_player(active_player, selected_cards[0])
 
 	if game_state.is_game_over:
 		for player in game_state.players:
@@ -487,6 +499,29 @@ func _on_complete_pressed() -> void:
 
 	selected_cards.clear()
 	status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
+	_refresh_interface()
+
+
+func _on_enchantment_pressed() -> void:
+	if game_controller == null or game_controller.game_state == null:
+		return
+
+	var game_state: GameState = game_controller.game_state
+	if game_state.is_game_over or selected_cards.size() != 1:
+		return
+
+	var active_player: PlayerState = game_state.get_active_player()
+	if active_player == null:
+		return
+
+	var enchantment_card: CardInstance = selected_cards[0]
+	if not game_controller.enchant_last_object_for_player(active_player, enchantment_card):
+		status_label.text = game_controller.enchantment_manager.last_error
+		_refresh_interface()
+		return
+
+	selected_cards.clear()
+	status_label.text = "%s ha utilizado un encantamiento sobre el último objeto fabricado y ha obtenido 4 puntos." % active_player.player_name
 	_refresh_interface()
 
 
