@@ -95,7 +95,14 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	parent.add_child(top_row)
 
 	var timer_panel := PanelContainer.new()
-	timer_panel.custom_minimum_size = Vector2(88, 0)
+	timer_panel.custom_minimum_size = Vector2(88, 88)
+	var timer_style := StyleBoxFlat.new()
+	timer_style.bg_color = Color(0.12, 0.12, 0.12, 1.0)
+	timer_style.corner_radius_top_left = 44
+	timer_style.corner_radius_top_right = 44
+	timer_style.corner_radius_bottom_left = 44
+	timer_style.corner_radius_bottom_right = 44
+	timer_panel.add_theme_stylebox_override("panel", timer_style)
 	top_row.add_child(timer_panel)
 
 	var timer_content := VBoxContainer.new()
@@ -110,37 +117,73 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	timer_label = Label.new()
 	timer_label.text = "—"
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 26)
+	timer_label.add_theme_font_size_override("font_size", 22)
 	timer_content.add_child(timer_label)
 
-	var actions_panel := PanelContainer.new()
-	actions_panel.custom_minimum_size = Vector2(270, 0)
-	top_row.add_child(actions_panel)
+	var draw_column := VBoxContainer.new()
+	draw_column.custom_minimum_size = Vector2(116, 0)
+	draw_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	draw_column.add_theme_constant_override("separation", 5)
+	top_row.add_child(draw_column)
 
-	var actions_column := VBoxContainer.new()
-	actions_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions_column.add_theme_constant_override("separation", 10)
-	actions_panel.add_child(actions_column)
+	var draw_title := Label.new()
+	draw_title.text = "ROBAR"
+	draw_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	draw_column.add_child(draw_title)
 
 	draw_button = Button.new()
-	draw_button.text = "ROBAR CARTA"
-	draw_button.custom_minimum_size = Vector2(0, 58)
+	draw_button.text = "✦\n\nCRAFTING\nCARDS\n\n✦"
+	draw_button.custom_minimum_size = Vector2(112, 142)
+	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	draw_button.pressed.connect(_on_draw_pressed)
-	actions_column.add_child(draw_button)
+	var draw_style := StyleBoxFlat.new()
+	draw_style.bg_color = Color(0.16, 0.22, 0.38, 1.0)
+	draw_style.border_color = Color(0.82, 0.72, 0.42, 1.0)
+	draw_style.set_border_width_all(4)
+	draw_style.set_corner_radius_all(5)
+	draw_button.add_theme_stylebox_override("normal", draw_style)
+	draw_button.add_theme_stylebox_override("hover", draw_style)
+	draw_button.add_theme_stylebox_override("pressed", draw_style)
+	draw_column.add_child(draw_button)
 
 	deck_label = Label.new()
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	actions_column.add_child(deck_label)
+	draw_column.add_child(deck_label)
 
-	discard_button = Button.new()
-	discard_button.text = "DESCARTAR CARTA"
-	discard_button.custom_minimum_size = Vector2(0, 58)
-	discard_button.pressed.connect(_on_discard_pressed)
-	actions_column.add_child(discard_button)
+	var discard_column := VBoxContainer.new()
+	discard_column.custom_minimum_size = Vector2(116, 0)
+	discard_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	discard_column.add_theme_constant_override("separation", 5)
+	top_row.add_child(discard_column)
+
+	var discard_title := Label.new()
+	discard_title.text = "DESCARTAR"
+	discard_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	discard_column.add_child(discard_title)
+
+	var discard_card_panel := PanelContainer.new()
+	discard_card_panel.custom_minimum_size = Vector2(112, 142)
+	discard_column.add_child(discard_card_panel)
+
+	var discard_card_style := StyleBoxFlat.new()
+	discard_card_style.bg_color = Color(0.92, 0.89, 0.80, 1.0)
+	discard_card_style.border_color = Color(0.15, 0.15, 0.15, 1.0)
+	discard_card_style.set_border_width_all(4)
+	discard_card_style.set_corner_radius_all(5)
+	discard_card_panel.add_theme_stylebox_override("panel", discard_card_style)
 
 	discard_label = Label.new()
+	discard_label.text = "Sin cartas"
 	discard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	actions_column.add_child(discard_label)
+	discard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	discard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	discard_card_panel.add_child(discard_label)
+
+	discard_button = Button.new()
+	discard_button.text = "Descartar seleccionada"
+	discard_button.custom_minimum_size = Vector2(0, 34)
+	discard_button.pressed.connect(_on_discard_pressed)
+	discard_column.add_child(discard_button)
 
 	var completion_panel := PanelContainer.new()
 	completion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -321,9 +364,9 @@ func _refresh_interface() -> void:
 
 	var last_card: CardInstance = game_state.get_last_discarded_card()
 	if last_card == null:
-		discard_label.text = "Descarte: vacío"
+		discard_label.text = "Sin\ncarta"
 	else:
-		discard_label.text = "Última: %s" % last_card.definition.display_name
+		discard_label.text = _get_card_display_text(last_card)
 
 	for child in hand_grid.get_children():
 		child.queue_free()
