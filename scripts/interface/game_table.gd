@@ -118,11 +118,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_column.add_theme_constant_override("separation", 5)
 	top_row.add_child(draw_column)
 
-	var draw_title := Label.new()
-	draw_title.text = "ROBAR"
-	draw_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	draw_column.add_child(draw_title)
-
 	draw_button = Button.new()
 	draw_button.text = "Mazo"
 	draw_button.custom_minimum_size = Vector2(112, 142)
@@ -139,11 +134,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	discard_column.add_theme_constant_override("separation", 5)
 	top_row.add_child(discard_column)
-
-	var discard_title := Label.new()
-	discard_title.text = "DESCARTAR"
-	discard_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	discard_column.add_child(discard_title)
 
 	var discard_card_panel := PanelContainer.new()
 	discard_card_panel.custom_minimum_size = Vector2(112, 142)
