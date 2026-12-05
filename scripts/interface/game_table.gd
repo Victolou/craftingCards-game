@@ -96,13 +96,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 
 	var timer_panel := PanelContainer.new()
 	timer_panel.custom_minimum_size = Vector2(88, 88)
-	var timer_style := StyleBoxFlat.new()
-	timer_style.bg_color = Color(0.12, 0.12, 0.12, 1.0)
-	timer_style.corner_radius_top_left = 44
-	timer_style.corner_radius_top_right = 44
-	timer_style.corner_radius_bottom_left = 44
-	timer_style.corner_radius_bottom_right = 44
-	timer_panel.add_theme_stylebox_override("panel", timer_style)
 	top_row.add_child(timer_panel)
 
 	var timer_content := VBoxContainer.new()
@@ -117,7 +110,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	timer_label = Label.new()
 	timer_label.text = "—"
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 22)
 	timer_content.add_child(timer_label)
 
 	var draw_column := VBoxContainer.new()
@@ -132,18 +124,10 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_column.add_child(draw_title)
 
 	draw_button = Button.new()
-	draw_button.text = "✦\n\nCRAFTING\nCARDS\n\n✦"
+	draw_button.text = "Mazo"
 	draw_button.custom_minimum_size = Vector2(112, 142)
 	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	draw_button.pressed.connect(_on_draw_pressed)
-	var draw_style := StyleBoxFlat.new()
-	draw_style.bg_color = Color(0.16, 0.22, 0.38, 1.0)
-	draw_style.border_color = Color(0.82, 0.72, 0.42, 1.0)
-	draw_style.set_border_width_all(4)
-	draw_style.set_corner_radius_all(5)
-	draw_button.add_theme_stylebox_override("normal", draw_style)
-	draw_button.add_theme_stylebox_override("hover", draw_style)
-	draw_button.add_theme_stylebox_override("pressed", draw_style)
 	draw_column.add_child(draw_button)
 
 	deck_label = Label.new()
@@ -164,13 +148,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	var discard_card_panel := PanelContainer.new()
 	discard_card_panel.custom_minimum_size = Vector2(112, 142)
 	discard_column.add_child(discard_card_panel)
-
-	var discard_card_style := StyleBoxFlat.new()
-	discard_card_style.bg_color = Color(0.92, 0.89, 0.80, 1.0)
-	discard_card_style.border_color = Color(0.15, 0.15, 0.15, 1.0)
-	discard_card_style.set_border_width_all(4)
-	discard_card_style.set_corner_radius_all(5)
-	discard_card_panel.add_theme_stylebox_override("panel", discard_card_style)
 
 	discard_label = Label.new()
 	discard_label.text = "Sin cartas"
