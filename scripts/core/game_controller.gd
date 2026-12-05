@@ -7,11 +7,13 @@ signal initialization_failed(errors: Array[String])
 var game_state: GameState
 var deck_manager: DeckManager
 var crafting_manager: CraftingManager
+var enchantment_manager: EnchantmentManager
 
 
 func _ready() -> void:
 	deck_manager = DeckManager.new()
 	crafting_manager = CraftingManager.new()
+	enchantment_manager = EnchantmentManager.new()
 
 
 func initialize_game() -> bool:
@@ -20,6 +22,9 @@ func initialize_game() -> bool:
 
 	if crafting_manager == null:
 		crafting_manager = CraftingManager.new()
+
+	if enchantment_manager == null:
+		enchantment_manager = EnchantmentManager.new()
 
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
@@ -81,3 +86,17 @@ func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> Craf
 		crafting_manager = CraftingManager.new()
 
 	return crafting_manager.craft_recipe(game_state, player, recipe_id)
+
+
+func can_enchant_last_object_for_player(player: PlayerState, enchantment_card: CardInstance) -> bool:
+	if enchantment_manager == null:
+		enchantment_manager = EnchantmentManager.new()
+
+	return enchantment_manager.can_enchant(game_state, player, enchantment_card)
+
+
+func enchant_last_object_for_player(player: PlayerState, enchantment_card: CardInstance) -> bool:
+	if enchantment_manager == null:
+		enchantment_manager = EnchantmentManager.new()
+
+	return enchantment_manager.enchant_last_crafted_object(game_state, player, enchantment_card)
