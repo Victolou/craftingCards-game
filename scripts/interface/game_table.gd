@@ -453,8 +453,9 @@ func _on_undo_pressed() -> void:
 	if game_controller.game_state.is_game_over or selected_cards.is_empty():
 		return
 
-	var returned_card: CardInstance = selected_cards.pop_back()
-	status_label.text = "%s ha vuelto a tu mano." % returned_card.definition.display_name
+	var returned_cards: int = selected_cards.size()
+	selected_cards.clear()
+	status_label.text = "Se han devuelto %d cartas a tu mano." % returned_cards
 	_refresh_interface()
 
 
