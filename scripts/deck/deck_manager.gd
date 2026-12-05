@@ -51,6 +51,27 @@ func draw_card(game_state: GameState, player: PlayerState) -> CardInstance:
 	return card
 
 
+func take_last_discarded_card(game_state: GameState, player: PlayerState) -> CardInstance:
+	if game_state == null or player == null:
+		return null
+
+	if not player.has_hand_space():
+		return null
+
+	if game_state.discard_pile.is_empty():
+		return null
+
+	var card: CardInstance = game_state.discard_pile.pop_back()
+	if not player.add_card(card):
+		game_state.discard_pile.append(card)
+		return null
+
+	while not game_state.discard_pile.is_empty():
+		game_state.deck.append(game_state.discard_pile.pop_front())
+
+	return card
+
+
 func discard_card(game_state: GameState, player: PlayerState, hand_index: int) -> CardInstance:
 	if game_state == null or player == null:
 		return null
