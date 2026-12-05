@@ -70,6 +70,12 @@ func can_craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> 
 	return crafting_manager.can_craft(game_state, player, recipe_id)
 
 
+func craft_selected_cards_for_player(player: PlayerState, selected_cards: Array[CardInstance]) -> CraftedObject:
+	if crafting_manager == null:
+		crafting_manager = CraftingManager.new()
+
+	return crafting_manager.craft_selected_cards(game_state, player, selected_cards)
+
 func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> CraftedObject:
 	if crafting_manager == null:
 		crafting_manager = CraftingManager.new()
