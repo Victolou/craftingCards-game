@@ -127,12 +127,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
 
-	pickup_discard_button = Button.new()
-	pickup_discard_button.text = "Recoger descarte"
-	pickup_discard_button.custom_minimum_size = Vector2(116, 34)
-	pickup_discard_button.pressed.connect(_on_pickup_discard_pressed)
-	draw_column.add_child(pickup_discard_button)
-
 	deck_label = Label.new()
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	draw_column.add_child(deck_label)
@@ -153,6 +147,12 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	discard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	discard_card_panel.add_child(discard_label)
+
+	pickup_discard_button = Button.new()
+	pickup_discard_button.text = "Recoger descarte"
+	pickup_discard_button.custom_minimum_size = Vector2(116, 34)
+	pickup_discard_button.pressed.connect(_on_pickup_discard_pressed)
+	discard_column.add_child(pickup_discard_button)
 
 	discard_button = Button.new()
 	discard_button.text = "Descartar seleccionada"
