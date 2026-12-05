@@ -68,6 +68,7 @@ func craft_recipe(game_state: GameState, player: PlayerState, recipe_id: StringN
 
 	game_state.crafted_recipe_ids.append(recipe.recipe_id)
 	game_state.crafted_objects.append(crafted_object)
+	game_state.last_crafted_object = crafted_object
 	player.crafted_recipe_ids.append(recipe.recipe_id)
 	player.add_points(object_points_x2)
 
@@ -146,6 +147,7 @@ func craft_selected_cards(game_state: GameState, player: PlayerState, selected_c
 
 	game_state.crafted_recipe_ids.append(matched_recipe.recipe_id)
 	game_state.crafted_objects.append(crafted_object)
+	game_state.last_crafted_object = crafted_object
 	player.crafted_recipe_ids.append(matched_recipe.recipe_id)
 	player.add_points(object_points_x2)
 
