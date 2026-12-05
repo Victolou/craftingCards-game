@@ -6,15 +6,20 @@ signal initialization_failed(errors: Array[String])
 
 var game_state: GameState
 var deck_manager: DeckManager
+var crafting_manager: CraftingManager
 
 
 func _ready() -> void:
 	deck_manager = DeckManager.new()
+	crafting_manager = CraftingManager.new()
 
 
 func initialize_game() -> bool:
 	if deck_manager == null:
 		deck_manager = DeckManager.new()
+
+	if crafting_manager == null:
+		crafting_manager = CraftingManager.new()
 
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
@@ -56,3 +61,17 @@ func discard_last_card_from_player(player: PlayerState) -> CardInstance:
 		deck_manager = DeckManager.new()
 
 	return deck_manager.discard_last_card(game_state, player)
+
+
+func can_craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> bool:
+	if crafting_manager == null:
+		crafting_manager = CraftingManager.new()
+
+	return crafting_manager.can_craft(game_state, player, recipe_id)
+
+
+func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> CraftedObject:
+	if crafting_manager == null:
+		crafting_manager = CraftingManager.new()
+
+	return crafting_manager.craft_recipe(game_state, player, recipe_id)
