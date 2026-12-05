@@ -20,6 +20,7 @@ var completion_slots: Array[Label] = []
 var completion_button: Button
 var undo_button: Button
 var draw_button: Button
+var pickup_discard_button: Button
 var discard_button: Button
 var enchantment_button: Button
 
@@ -125,6 +126,12 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
+
+	pickup_discard_button = Button.new()
+	pickup_discard_button.text = "Recoger descarte"
+	pickup_discard_button.custom_minimum_size = Vector2(116, 34)
+	pickup_discard_button.pressed.connect(_on_pickup_discard_pressed)
+	draw_column.add_child(pickup_discard_button)
 
 	deck_label = Label.new()
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -357,7 +364,7 @@ func _refresh_interface() -> void:
 			if selected_cards.has(card):
 				card_button.text = "✓ " + card_button.text
 
-			card_button.disabled = game_state.is_game_over
+			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
 		else:
 			card_button.text = "Vacío"
@@ -378,14 +385,16 @@ func _refresh_interface() -> void:
 		]
 
 	draw_button.disabled = has_drawn_this_turn or game_state.deck.is_empty() or game_state.is_game_over
+	pickup_discard_button.disabled = has_drawn_this_turn or game_state.discard_pile.is_empty() or game_state.is_game_over
 	if active_player.hand.size() >= PlayerState.MAX_HAND_SIZE:
 		draw_button.disabled = true
+		pickup_discard_button.disabled = true
 
-	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over
-	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over
-	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over
+	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over or not has_drawn_this_turn
+	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
+	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over or not has_drawn_this_turn
 	enchantment_button.disabled = true
-	if selected_cards.size() == 1 and not game_state.is_game_over:
+	if selected_cards.size() == 1 and not game_state.is_game_over and has_drawn_this_turn:
 		var selected_definition: CardDefinition = selected_cards[0].definition
 		if selected_definition != null and selected_definition.card_type == CardDefinition.CardType.ENCHANTMENT:
 			enchantment_button.disabled = not game_controller.can_enchant_last_object_for_player(active_player, selected_cards[0])
@@ -544,7 +553,7 @@ func _on_draw_pressed() -> void:
 		return
 
 	var game_state: GameState = game_controller.game_state
-	if game_state.is_game_over:
+	if game_state.is_game_over or has_drawn_this_turn:
 		return
 
 	var active_player: PlayerState = game_state.get_active_player()
@@ -560,6 +569,30 @@ func _on_draw_pressed() -> void:
 	has_drawn_this_turn = true
 	selected_cards.clear()
 	status_label.text = "%s ha robado una carta." % active_player.player_name
+	_refresh_interface()
+
+
+func _on_pickup_discard_pressed() -> void:
+	if game_controller == null or game_controller.game_state == null:
+		return
+
+	var game_state: GameState = game_controller.game_state
+	if game_state.is_game_over or has_drawn_this_turn:
+		return
+
+	var active_player: PlayerState = game_state.get_active_player()
+	if active_player == null:
+		return
+
+	var picked_card: CardInstance = game_controller.take_last_discarded_card_for_player(active_player)
+	if picked_card == null:
+		status_label.text = "No se puede recoger la carta descartada."
+		_refresh_interface()
+		return
+
+	has_drawn_this_turn = true
+	selected_cards.clear()
+	status_label.text = "%s ha recogido la última carta descartada." % active_player.player_name
 	_refresh_interface()
 
 
