@@ -2,7 +2,7 @@
 
 ## Fase actual de desarrollo
 
-Fase 1: arquitectura y estructura base del proyecto.
+Fase 4: sistema de fabricación integrado en la partida.
 
 ## Carpetas principales
 
@@ -10,31 +10,32 @@ Fase 1: arquitectura y estructura base del proyecto.
 - `scripts/data/`: definiciones reutilizables de materiales, recetas y cartas.
 - `scripts/cards/`: instancias de cartas durante la partida y lógica relacionada.
 - `scripts/players/`: estado de los jugadores y gestión de sus manos.
-- `scripts/turns/`: flujo de turnos (pendiente de implementar).
-- `scripts/crafting/`: validación de recetas y acciones de fabricación (pendiente de implementar).
+- `scripts/turns/`: flujo de turnos y temporizadores (pendiente de completar).
+- `scripts/crafting/`: fabricación de objetos y consumo de materiales.
 - `scripts/special_cards/`: encantamientos y cartas de oro (pendiente de implementar).
 - `scripts/ai/`: toma de decisiones del oponente (pendiente de implementar).
-- `scripts/interface/`: escenas y scripts de la interfaz (pendiente de implementar).
+- `scripts/interface/`: interfaz de la partida.
 - `scenes/`: escenas de Godot.
 - `assets/`: recursos visuales y de audio.
 
-## Reglas de diseño reflejadas en el código
+## Reglas reflejadas en el código
 
 - El mazo compartido contiene 39 cartas.
 - Cada jugador puede tener un máximo de 10 cartas en la mano.
-- Hay seis definiciones de materiales y nueve recetas.
-- Las cartas de encantamiento están vinculadas al identificador de una receta/objeto.
-- Las puntuaciones se almacenan como números enteros que representan medios puntos (`score_x2`) para evitar errores de redondeo.
-- El estado inicial de la partida contiene dos jugadores y un mazo compartido barajado.
+- La mano inicial contiene 8 cartas por jugador.
+- Hay seis materiales y nueve recetas.
+- Cada receta solo puede fabricarse una vez durante toda la partida.
+- Fabricar consume permanentemente los materiales requeridos.
+- Los puntos del objeto se calculan sumando los valores internos de los materiales consumidos.
+- Las puntuaciones se almacenan como enteros que representan medios puntos (`score_x2`).
+- La partida termina cuando un jugador alcanza 35 puntos.
+- La interfaz no revela los valores de los materiales ni la bonificación de los encantamientos.
 
-## Sistemas que todavía no están implementados
+## Sistemas pendientes
 
-- Robar y descartar cartas.
-- Temporizadores de turno y acciones automáticas.
-- Fabricación de objetos y consumo permanente de materiales.
-- Resolución de encantamientos y sacrificio de objetos.
-- Efectos de las cartas de oro.
-- Final de la partida y resolución de empates.
+- Encantamientos y sacrificio del objeto encantado.
+- Efectos de las monedas de oro.
+- Temporizador inicial e inactividad.
+- Completar y endurecer las reglas de final de partida y desempates.
 - Multijugador local/en línea e inteligencia artificial.
-
-Estos sistemas se incorporarán en sus respectivas fases de desarrollo, una vez que se hayan concretado los detalles de las reglas que todavía están pendientes.
+- Pulido visual y recursos gráficos.
