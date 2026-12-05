@@ -417,16 +417,30 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				crafted_object = object
 				break
 
-		if crafted_object == null:
-			marker.color = RECIPE_COLOR_UNCRAFTED
-			recipe_label.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
-		else:
+		if crafted_object != null:
 			if crafted_object.owner_player_id == active_player.player_id:
 				marker.color = RECIPE_COLOR_PLAYER
 			else:
 				marker.color = RECIPE_COLOR_OPPONENT
 
-			recipe_label.text = "%s\nFabricada" % recipe.display_name
+			recipe_label.text = "%s\\nFabricada" % recipe.display_name
+			continue
+
+		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
+			marker.color = RECIPE_COLOR_UNCRAFTED
+			for player in game_state.players:
+				if player.crafted_recipe_ids.has(recipe.recipe_id):
+					if player.player_id == active_player.player_id:
+						marker.color = RECIPE_COLOR_PLAYER
+					else:
+						marker.color = RECIPE_COLOR_OPPONENT
+					break
+
+			recipe_label.text = "%s\\nFabricada y retirada" % recipe.display_name
+			continue
+
+		marker.color = RECIPE_COLOR_UNCRAFTED
+		recipe_label.text = "%s\\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
 
 
 func _get_card_display_text(card: CardInstance) -> String:
