@@ -18,6 +18,7 @@ var hand_grid: GridContainer
 var recipe_rows: Dictionary = {}
 var completion_slots: Array[Label] = []
 var completion_button: Button
+var undo_button: Button
 var draw_button: Button
 var discard_button: Button
 
@@ -173,11 +174,22 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 		slots_row.add_child(slot)
 		completion_slots.append(slot)
 
+	var completion_actions := HBoxContainer.new()
+	completion_actions.add_theme_constant_override("separation", 8)
+	completion_column.add_child(completion_actions)
+
+	undo_button = Button.new()
+	undo_button.text = "Deshacer"
+	undo_button.custom_minimum_size = Vector2(110, 42)
+	undo_button.pressed.connect(_on_undo_pressed)
+	completion_actions.add_child(undo_button)
+
 	completion_button = Button.new()
 	completion_button.text = "Completar crafteo"
+	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	completion_button.custom_minimum_size = Vector2(0, 42)
 	completion_button.pressed.connect(_on_complete_pressed)
-	completion_column.add_child(completion_button)
+	completion_actions.add_child(completion_button)
 
 
 func _create_hand_area(parent: VBoxContainer) -> void:
@@ -353,6 +365,7 @@ func _refresh_interface() -> void:
 		draw_button.disabled = true
 
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over
+	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over
 	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over
 
 	if game_state.is_game_over:
@@ -430,6 +443,18 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 		selected_cards.append(card)
 
 	status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
+	_refresh_interface()
+
+
+func _on_undo_pressed() -> void:
+	if game_controller == null or game_controller.game_state == null:
+		return
+
+	if game_controller.game_state.is_game_over or selected_cards.is_empty():
+		return
+
+	var returned_card: CardInstance = selected_cards.pop_back()
+	status_label.text = "%s ha vuelto a tu mano." % returned_card.definition.display_name
 	_refresh_interface()
 
 
@@ -527,3 +552,4 @@ func _on_initialization_failed(errors: Array[String]) -> void:
 	draw_button.disabled = true
 	discard_button.disabled = true
 	completion_button.disabled = true
+	undo_button.disabled = true
