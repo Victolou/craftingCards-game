@@ -54,6 +54,13 @@ func draw_card_for_player(player: PlayerState) -> CardInstance:
 	return deck_manager.draw_card(game_state, player)
 
 
+func take_last_discarded_card_for_player(player: PlayerState) -> CardInstance:
+	if deck_manager == null:
+		deck_manager = DeckManager.new()
+
+	return deck_manager.take_last_discarded_card(game_state, player)
+
+
 func discard_card_from_player(player: PlayerState, hand_index: int) -> CardInstance:
 	if deck_manager == null:
 		deck_manager = DeckManager.new()
