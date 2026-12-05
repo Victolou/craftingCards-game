@@ -145,9 +145,12 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 
 	discard_label = Label.new()
 	discard_label.text = "Sin cartas"
+	discard_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	discard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	discard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	discard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	discard_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	discard_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	discard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	discard_pile_button.add_child(discard_label)
 
