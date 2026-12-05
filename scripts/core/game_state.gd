@@ -4,6 +4,8 @@ extends RefCounted
 var players: Array[PlayerState] = []
 var deck: Array[CardInstance] = []
 var discard_pile: Array[CardInstance] = []
+var crafted_objects: Array[CraftedObject] = []
+var crafted_recipe_ids: Array[StringName] = []
 var active_player_index: int = 0
 var is_game_over: bool = false
 var winner_player_id: int = -1
