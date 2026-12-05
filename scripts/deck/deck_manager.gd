@@ -66,8 +66,10 @@ func take_last_discarded_card(game_state: GameState, player: PlayerState) -> Car
 		game_state.discard_pile.append(card)
 		return null
 
-	while not game_state.discard_pile.is_empty():
-		game_state.deck.append(game_state.discard_pile.pop_front())
+	for discard_index in range(game_state.discard_pile.size() - 1, -1, -1):
+		game_state.deck.push_front(game_state.discard_pile[discard_index])
+
+	game_state.discard_pile.clear()
 
 	return card
 
