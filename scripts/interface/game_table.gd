@@ -1,21 +1,27 @@
 extends Control
 
+const HAND_SLOT_COUNT: int = 10
+const HAND_COLUMNS: int = 5
+const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
+const RECIPE_COLOR_PLAYER: Color = Color(0.25, 0.75, 0.38, 1.0)
+const RECIPE_COLOR_OPPONENT: Color = Color(0.85, 0.25, 0.28, 1.0)
+
 var game_controller: GameController
 var status_label: Label
 var turn_label: Label
+var timer_label: Label
 var deck_label: Label
 var discard_label: Label
-var crafted_objects_label: Label
+var score_labels: Array[Label] = []
+
+var hand_grid: GridContainer
+var recipe_rows: Dictionary = {}
+var completion_slots: Array[Label] = []
+var completion_button: Button
 var draw_button: Button
 var discard_button: Button
 
-var score_labels: Array[Label] = []
-var player_titles: Array[Label] = []
-var hand_containers: Array[GridContainer] = []
-var recipe_buttons: Dictionary = {}
-
-var selected_player_index: int = -1
-var selected_card_index: int = -1
+var selected_cards: Array[CardInstance] = []
 var has_drawn_this_turn: bool = false
 
 
@@ -27,128 +33,232 @@ func _ready() -> void:
 func _build_interface() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 20)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 20)
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
 
 	var main_column := VBoxContainer.new()
-	main_column.add_theme_constant_override("separation", 14)
+	main_column.add_theme_constant_override("separation", 10)
 	margin.add_child(main_column)
+
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	main_column.add_child(header)
 
 	var title := Label.new()
 	title.text = "CRAFTING CARDS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	main_column.add_child(title)
+	title.add_theme_font_size_override("font_size", 24)
+	header.add_child(title)
 
 	turn_label = Label.new()
-	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	turn_label.add_theme_font_size_override("font_size", 20)
-	main_column.add_child(turn_label)
+	turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	turn_label.add_theme_font_size_override("font_size", 18)
+	header.add_child(turn_label)
 
-	var information_row := HBoxContainer.new()
-	information_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	information_row.add_theme_constant_override("separation", 32)
-	main_column.add_child(information_row)
+	var board := HBoxContainer.new()
+	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board.add_theme_constant_override("separation", 18)
+	main_column.add_child(board)
 
-	deck_label = Label.new()
-	information_row.add_child(deck_label)
+	var play_area := VBoxContainer.new()
+	play_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	play_area.add_theme_constant_override("separation", 14)
+	board.add_child(play_area)
 
-	discard_label = Label.new()
-	information_row.add_child(discard_label)
+	_create_action_and_completion_area(play_area)
+	_create_hand_area(play_area)
 
-	var players_row := HBoxContainer.new()
-	players_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	players_row.add_theme_constant_override("separation", 18)
-	main_column.add_child(players_row)
+	var sidebar := VBoxContainer.new()
+	sidebar.custom_minimum_size = Vector2(300, 0)
+	sidebar.add_theme_constant_override("separation", 10)
+	board.add_child(sidebar)
 
-	for player_index in range(2):
-		_create_player_panel(players_row, player_index)
-
-	_create_recipe_panel(main_column)
-
-	crafted_objects_label = Label.new()
-	crafted_objects_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	crafted_objects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	main_column.add_child(crafted_objects_label)
-
-	var actions_row := HBoxContainer.new()
-	actions_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions_row.add_theme_constant_override("separation", 12)
-	main_column.add_child(actions_row)
-
-	draw_button = Button.new()
-	draw_button.text = "Robar una carta"
-	draw_button.custom_minimum_size = Vector2(190, 48)
-	draw_button.pressed.connect(_on_draw_pressed)
-	actions_row.add_child(draw_button)
-
-	discard_button = Button.new()
-	discard_button.text = "Descartar seleccionada y pasar turno"
-	discard_button.custom_minimum_size = Vector2(280, 48)
-	discard_button.pressed.connect(_on_discard_pressed)
-	actions_row.add_child(discard_button)
+	_create_recipe_panel(sidebar)
+	_create_score_panel(sidebar)
 
 	status_label = Label.new()
-	status_label.text = "Preparando la partida..."
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.custom_minimum_size = Vector2(0, 34)
 	main_column.add_child(status_label)
 
 
-func _create_player_panel(parent: HBoxContainer, player_index: int) -> void:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parent.add_child(panel)
+func _create_action_and_completion_area(parent: VBoxContainer) -> void:
+	var top_row := HBoxContainer.new()
+	top_row.custom_minimum_size = Vector2(0, 170)
+	top_row.add_theme_constant_override("separation", 10)
+	parent.add_child(top_row)
 
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
-	panel.add_child(content)
+	var timer_panel := PanelContainer.new()
+	timer_panel.custom_minimum_size = Vector2(88, 0)
+	top_row.add_child(timer_panel)
 
-	var player_title := Label.new()
-	player_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	player_title.add_theme_font_size_override("font_size", 19)
-	content.add_child(player_title)
-	player_titles.append(player_title)
+	var timer_content := VBoxContainer.new()
+	timer_content.alignment = BoxContainer.ALIGNMENT_CENTER
+	timer_panel.add_child(timer_content)
 
-	var score_label := Label.new()
-	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(score_label)
-	score_labels.append(score_label)
+	var timer_title := Label.new()
+	timer_title.text = "TIEMPO"
+	timer_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	timer_content.add_child(timer_title)
 
-	var hand_grid := GridContainer.new()
-	hand_grid.columns = 4
+	timer_label = Label.new()
+	timer_label.text = "—"
+	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	timer_label.add_theme_font_size_override("font_size", 26)
+	timer_content.add_child(timer_label)
+
+	var actions_panel := PanelContainer.new()
+	actions_panel.custom_minimum_size = Vector2(270, 0)
+	top_row.add_child(actions_panel)
+
+	var actions_column := VBoxContainer.new()
+	actions_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions_column.add_theme_constant_override("separation", 10)
+	actions_panel.add_child(actions_column)
+
+	draw_button = Button.new()
+	draw_button.text = "ROBAR CARTA"
+	draw_button.custom_minimum_size = Vector2(0, 58)
+	draw_button.pressed.connect(_on_draw_pressed)
+	actions_column.add_child(draw_button)
+
+	deck_label = Label.new()
+	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	actions_column.add_child(deck_label)
+
+	discard_button = Button.new()
+	discard_button.text = "DESCARTAR CARTA"
+	discard_button.custom_minimum_size = Vector2(0, 58)
+	discard_button.pressed.connect(_on_discard_pressed)
+	actions_column.add_child(discard_button)
+
+	discard_label = Label.new()
+	discard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	actions_column.add_child(discard_label)
+
+	var completion_panel := PanelContainer.new()
+	completion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(completion_panel)
+
+	var completion_column := VBoxContainer.new()
+	completion_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	completion_column.add_theme_constant_override("separation", 10)
+	completion_panel.add_child(completion_column)
+
+	var completion_title := Label.new()
+	completion_title.text = "COMPLETAR / CRAFTEAR"
+	completion_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	completion_title.add_theme_font_size_override("font_size", 18)
+	completion_column.add_child(completion_title)
+
+	var slots_row := HBoxContainer.new()
+	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	slots_row.add_theme_constant_override("separation", 8)
+	completion_column.add_child(slots_row)
+
+	for slot_index in range(3):
+		var slot := Label.new()
+		slot.text = "Carta %d" % (slot_index + 1)
+		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		slot.custom_minimum_size = Vector2(105, 66)
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		slots_row.add_child(slot)
+		completion_slots.append(slot)
+
+	completion_button = Button.new()
+	completion_button.text = "Completar crafteo"
+	completion_button.custom_minimum_size = Vector2(0, 42)
+	completion_button.pressed.connect(_on_complete_pressed)
+	completion_column.add_child(completion_button)
+
+
+func _create_hand_area(parent: VBoxContainer) -> void:
+	var hand_panel := PanelContainer.new()
+	hand_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(hand_panel)
+
+	var hand_column := VBoxContainer.new()
+	hand_column.add_theme_constant_override("separation", 8)
+	hand_panel.add_child(hand_column)
+
+	var hand_title := Label.new()
+	hand_title.text = "TU MANO"
+	hand_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hand_title.add_theme_font_size_override("font_size", 18)
+	hand_column.add_child(hand_title)
+
+	hand_grid = GridContainer.new()
+	hand_grid.columns = HAND_COLUMNS
 	hand_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hand_grid.add_theme_constant_override("h_separation", 8)
 	hand_grid.add_theme_constant_override("v_separation", 8)
-	content.add_child(hand_grid)
-	hand_containers.append(hand_grid)
+	hand_column.add_child(hand_grid)
 
 
 func _create_recipe_panel(parent: VBoxContainer) -> void:
+	var recipe_panel := PanelContainer.new()
+	recipe_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(recipe_panel)
+
+	var recipe_column := VBoxContainer.new()
+	recipe_column.add_theme_constant_override("separation", 7)
+	recipe_panel.add_child(recipe_column)
+
 	var title := Label.new()
 	title.text = "RECETAS"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 18)
-	parent.add_child(title)
-
-	var recipe_grid := GridContainer.new()
-	recipe_grid.columns = 3
-	recipe_grid.add_theme_constant_override("h_separation", 8)
-	recipe_grid.add_theme_constant_override("v_separation", 8)
-	parent.add_child(recipe_grid)
+	title.add_theme_font_size_override("font_size", 19)
+	recipe_column.add_child(title)
 
 	for recipe in GameCatalog.get_recipe_definitions():
-		var recipe_button := Button.new()
-		recipe_button.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
-		recipe_button.custom_minimum_size = Vector2(190, 58)
-		recipe_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		recipe_button.pressed.connect(_on_recipe_pressed.bind(recipe.recipe_id))
-		recipe_grid.add_child(recipe_button)
-		recipe_buttons[recipe.recipe_id] = recipe_button
+		var recipe_row := HBoxContainer.new()
+		recipe_row.add_theme_constant_override("separation", 8)
+		recipe_column.add_child(recipe_row)
+
+		var marker := ColorRect.new()
+		marker.custom_minimum_size = Vector2(15, 15)
+		marker.color = RECIPE_COLOR_UNCRAFTED
+		recipe_row.add_child(marker)
+
+		var recipe_label := Label.new()
+		recipe_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		recipe_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		recipe_label.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
+		recipe_row.add_child(recipe_label)
+
+		recipe_rows[recipe.recipe_id] = {
+			"marker": marker,
+			"label": recipe_label
+		}
+
+
+func _create_score_panel(parent: VBoxContainer) -> void:
+	var score_panel := PanelContainer.new()
+	parent.add_child(score_panel)
+
+	var score_column := VBoxContainer.new()
+	score_column.add_theme_constant_override("separation", 5)
+	score_panel.add_child(score_column)
+
+	var title := Label.new()
+	title.text = "PUNTUACIONES"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 18)
+	score_column.add_child(title)
+
+	for player_index in range(2):
+		var score_label := Label.new()
+		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		score_column.add_child(score_label)
+		score_labels.append(score_label)
 
 
 func _get_recipe_material_text(recipe: RecipeDefinition) -> String:
@@ -193,7 +303,7 @@ func _refresh_interface() -> void:
 	if game_state.is_game_over:
 		turn_label.text = "Partida terminada"
 	else:
-		turn_label.text = "Turno actual: %s" % active_player.player_name
+		turn_label.text = "Turno de: %s" % active_player.player_name
 
 	deck_label.text = "Mazo: %d cartas" % game_state.deck.size()
 
@@ -201,71 +311,87 @@ func _refresh_interface() -> void:
 	if last_card == null:
 		discard_label.text = "Descarte: vacío"
 	else:
-		discard_label.text = "Último descarte: %s" % last_card.definition.display_name
+		discard_label.text = "Última: %s" % last_card.definition.display_name
+
+	for child in hand_grid.get_children():
+		child.queue_free()
+
+	for slot_index in range(HAND_SLOT_COUNT):
+		var card_button := Button.new()
+		card_button.custom_minimum_size = Vector2(110, 82)
+		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		if slot_index < active_player.hand.size():
+			var card: CardInstance = active_player.hand[slot_index]
+			card_button.text = _get_card_display_text(card)
+
+			if selected_cards.has(card):
+				card_button.text = "✓ " + card_button.text
+
+			card_button.disabled = game_state.is_game_over
+			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
+		else:
+			card_button.text = "Vacío"
+			card_button.disabled = true
+
+		hand_grid.add_child(card_button)
+
+	_update_completion_area()
+	_update_recipe_status(game_state, active_player)
 
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
-		player_titles[player_index].text = "%s · %d cartas" % [player.player_name, player.hand.size()]
-		score_labels[player_index].text = "Puntuación: %s" % str(player.get_score_points())
-
-		var hand_grid: GridContainer = hand_containers[player_index]
-		for child in hand_grid.get_children():
-			child.queue_free()
-
-		for card_index in range(player.hand.size()):
-			var card: CardInstance = player.hand[card_index]
-			var card_button := Button.new()
-			card_button.text = _get_card_display_text(card)
-
-			if selected_player_index == player_index and selected_card_index == card_index:
-				card_button.text = "✓ " + card_button.text
-
-			card_button.custom_minimum_size = Vector2(145, 76)
-			card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			card_button.disabled = player_index != game_state.active_player_index or game_state.is_game_over
-			card_button.pressed.connect(_on_card_pressed.bind(player_index, card_index))
-			hand_grid.add_child(card_button)
-
-	for recipe in GameCatalog.get_recipe_definitions():
-		var recipe_button: Button = recipe_buttons[recipe.recipe_id]
-		var is_crafted: bool = game_state.crafted_recipe_ids.has(recipe.recipe_id)
-
-		if is_crafted:
-			recipe_button.text = "%s\nFabricada" % recipe.display_name
-			recipe_button.disabled = true
-		else:
-			recipe_button.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
-			recipe_button.disabled = game_state.is_game_over or not game_controller.can_craft_recipe_for_player(active_player, recipe.recipe_id)
-
-	var crafted_names := PackedStringArray()
-	for crafted_object in game_state.crafted_objects:
-		var owner_name: String = "Jugador desconocido"
-		for player in game_state.players:
-			if player.player_id == crafted_object.owner_player_id:
-				owner_name = player.player_name
-				break
-		crafted_names.append("%s (%s)" % [crafted_object.display_name, owner_name])
-
-	if crafted_names.is_empty():
-		crafted_objects_label.text = "Objetos fabricados: ninguno"
-	else:
-		crafted_objects_label.text = "Objetos fabricados: " + " · ".join(crafted_names)
+		var remaining_points: float = maxf(0.0, 35.0 - player.get_score_points())
+		score_labels[player_index].text = "%s: %s puntos · faltan %s" % [
+			player.player_name,
+			str(player.get_score_points()),
+			str(remaining_points)
+		]
 
 	draw_button.disabled = has_drawn_this_turn or game_state.deck.is_empty() or game_state.is_game_over
 	if active_player.hand.size() >= PlayerState.MAX_HAND_SIZE:
 		draw_button.disabled = true
 
-	discard_button.disabled = selected_player_index != game_state.active_player_index or game_state.is_game_over
-
-	if selected_player_index == game_state.active_player_index:
-		if selected_card_index < 0 or selected_card_index >= active_player.hand.size():
-			discard_button.disabled = true
+	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over
+	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over
 
 	if game_state.is_game_over:
 		for player in game_state.players:
 			if player.player_id == game_state.winner_player_id:
 				status_label.text = "%s ha alcanzado los 35 puntos y ha ganado la partida." % player.player_name
 				break
+
+
+func _update_completion_area() -> void:
+	for slot_index in range(completion_slots.size()):
+		if slot_index < selected_cards.size():
+			completion_slots[slot_index].text = _get_card_display_text(selected_cards[slot_index])
+		else:
+			completion_slots[slot_index].text = "Carta %d" % (slot_index + 1)
+
+
+func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
+	for recipe in GameCatalog.get_recipe_definitions():
+		var row: Dictionary = recipe_rows[recipe.recipe_id]
+		var marker: ColorRect = row["marker"]
+		var recipe_label: Label = row["label"]
+		var crafted_object: CraftedObject
+
+		for object in game_state.crafted_objects:
+			if object.recipe_id == recipe.recipe_id:
+				crafted_object = object
+				break
+
+		if crafted_object == null:
+			marker.color = RECIPE_COLOR_UNCRAFTED
+			recipe_label.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
+		else:
+			if crafted_object.owner_player_id == active_player.player_id:
+				marker.color = RECIPE_COLOR_PLAYER
+			else:
+				marker.color = RECIPE_COLOR_OPPONENT
+
+			recipe_label.text = "%s\nFabricada" % recipe.display_name
 
 
 func _get_card_display_text(card: CardInstance) -> String:
@@ -286,23 +412,28 @@ func _get_card_display_text(card: CardInstance) -> String:
 	return description
 
 
-func _on_card_pressed(player_index: int, card_index: int) -> void:
+func _on_hand_card_pressed(card: CardInstance) -> void:
 	if game_controller == null or game_controller.game_state == null:
 		return
 
-	if player_index != game_controller.game_state.active_player_index:
+	var game_state: GameState = game_controller.game_state
+	if game_state.is_game_over:
 		return
 
-	if game_controller.game_state.is_game_over:
-		return
+	if selected_cards.has(card):
+		selected_cards.erase(card)
+	else:
+		if selected_cards.size() >= 3:
+			status_label.text = "El área de completar admite tres cartas."
+			return
 
-	selected_player_index = player_index
-	selected_card_index = card_index
-	status_label.text = "Carta seleccionada. Puedes descartarla para terminar el turno."
+		selected_cards.append(card)
+
+	status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
 	_refresh_interface()
 
 
-func _on_recipe_pressed(recipe_id: StringName) -> void:
+func _on_complete_pressed() -> void:
 	if game_controller == null or game_controller.game_state == null:
 		return
 
@@ -312,14 +443,13 @@ func _on_recipe_pressed(recipe_id: StringName) -> void:
 	if active_player == null or game_state.is_game_over:
 		return
 
-	var crafted_object: CraftedObject = game_controller.craft_recipe_for_player(active_player, recipe_id)
+	var crafted_object: CraftedObject = game_controller.craft_selected_cards_for_player(active_player, selected_cards)
 	if crafted_object == null:
 		status_label.text = game_controller.crafting_manager.last_error
 		_refresh_interface()
 		return
 
-	selected_player_index = -1
-	selected_card_index = -1
+	selected_cards.clear()
 	status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
 	_refresh_interface()
 
@@ -343,8 +473,7 @@ func _on_draw_pressed() -> void:
 		return
 
 	has_drawn_this_turn = true
-	selected_player_index = -1
-	selected_card_index = -1
+	selected_cards.clear()
 	status_label.text = "%s ha robado una carta." % active_player.player_name
 	_refresh_interface()
 
@@ -354,16 +483,23 @@ func _on_discard_pressed() -> void:
 		return
 
 	var game_state: GameState = game_controller.game_state
-	if game_state.is_game_over:
-		return
-
-	if selected_player_index != game_state.active_player_index:
+	if game_state.is_game_over or selected_cards.size() != 1:
 		return
 
 	var active_player: PlayerState = game_state.get_active_player()
-	var discarded_card: CardInstance = game_controller.discard_card_from_player(active_player, selected_card_index)
+	if active_player == null:
+		return
 
-	if discarded_card == null:
+	var discarded_card: CardInstance = selected_cards[0]
+	var hand_index: int = active_player.hand.find(discarded_card)
+	if hand_index < 0:
+		status_label.text = "La carta seleccionada ya no está en tu mano."
+		selected_cards.clear()
+		_refresh_interface()
+		return
+
+	var removed_card: CardInstance = game_controller.discard_card_from_player(active_player, hand_index)
+	if removed_card == null:
 		status_label.text = "No se pudo descartar la carta seleccionada."
 		_refresh_interface()
 		return
@@ -371,11 +507,14 @@ func _on_discard_pressed() -> void:
 	var finished_player_name: String = active_player.player_name
 	game_state.active_player_index = (game_state.active_player_index + 1) % game_state.players.size()
 	has_drawn_this_turn = false
-	selected_player_index = -1
-	selected_card_index = -1
+	selected_cards.clear()
 
 	var next_player: PlayerState = game_state.get_active_player()
-	status_label.text = "%s ha descartado %s. Ahora juega %s." % [finished_player_name, discarded_card.definition.display_name, next_player.player_name]
+	status_label.text = "%s ha descartado %s. Ahora juega %s." % [
+		finished_player_name,
+		removed_card.definition.display_name,
+		next_player.player_name
+	]
 	_refresh_interface()
 
 
@@ -384,5 +523,7 @@ func _on_initialization_failed(errors: Array[String]) -> void:
 		status_label.text = "No se pudo iniciar la partida."
 	else:
 		status_label.text = "No se pudo iniciar la partida: " + errors[0]
+
 	draw_button.disabled = true
 	discard_button.disabled = true
+	completion_button.disabled = true
