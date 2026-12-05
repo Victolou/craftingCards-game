@@ -20,9 +20,8 @@ var completion_slots: Array[Label] = []
 var completion_button: Button
 var undo_button: Button
 var draw_button: Button
-var pickup_discard_button: Button
+var discard_pile_button: Button
 var discard_button: Button
-var enchantment_button: Button
 
 var selected_cards: Array[CardInstance] = []
 var has_drawn_this_turn: bool = false
@@ -74,6 +73,7 @@ func _build_interface() -> void:
 
 	_create_action_and_completion_area(play_area)
 	_create_hand_area(play_area)
+	_create_bottom_actions(play_area)
 
 	var sidebar := VBoxContainer.new()
 	sidebar.custom_minimum_size = Vector2(300, 0)
@@ -137,28 +137,19 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_column.add_theme_constant_override("separation", 5)
 	top_row.add_child(discard_column)
 
-	var discard_card_panel := PanelContainer.new()
-	discard_card_panel.custom_minimum_size = Vector2(112, 142)
-	discard_column.add_child(discard_card_panel)
+	discard_pile_button = Button.new()
+	discard_pile_button.custom_minimum_size = Vector2(112, 142)
+	discard_pile_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	discard_pile_button.pressed.connect(_on_pickup_discard_pressed)
+	discard_column.add_child(discard_pile_button)
 
 	discard_label = Label.new()
 	discard_label.text = "Sin cartas"
 	discard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	discard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	discard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	discard_card_panel.add_child(discard_label)
-
-	pickup_discard_button = Button.new()
-	pickup_discard_button.text = "Recoger descarte"
-	pickup_discard_button.custom_minimum_size = Vector2(116, 34)
-	pickup_discard_button.pressed.connect(_on_pickup_discard_pressed)
-	discard_column.add_child(pickup_discard_button)
-
-	discard_button = Button.new()
-	discard_button.text = "Descartar seleccionada"
-	discard_button.custom_minimum_size = Vector2(0, 34)
-	discard_button.pressed.connect(_on_discard_pressed)
-	discard_column.add_child(discard_button)
+	discard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	discard_pile_button.add_child(discard_label)
 
 	var completion_panel := PanelContainer.new()
 	completion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,28 +183,32 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 		slots_row.add_child(slot)
 		completion_slots.append(slot)
 
-	var completion_actions := HBoxContainer.new()
-	completion_actions.add_theme_constant_override("separation", 8)
-	completion_column.add_child(completion_actions)
 
-	undo_button = Button.new()
-	undo_button.text = "Deshacer"
-	undo_button.custom_minimum_size = Vector2(110, 42)
-	undo_button.pressed.connect(_on_undo_pressed)
-	completion_actions.add_child(undo_button)
+
+
+func _create_bottom_actions(parent: VBoxContainer) -> void:
+	var actions_row := HBoxContainer.new()
+	actions_row.add_theme_constant_override("separation", 12)
+	parent.add_child(actions_row)
 
 	completion_button = Button.new()
 	completion_button.text = "Completar crafteo"
 	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	completion_button.custom_minimum_size = Vector2(0, 42)
 	completion_button.pressed.connect(_on_complete_pressed)
-	completion_actions.add_child(completion_button)
+	actions_row.add_child(completion_button)
 
-	enchantment_button = Button.new()
-	enchantment_button.text = "Usar encantamiento"
-	enchantment_button.custom_minimum_size = Vector2(0, 42)
-	enchantment_button.pressed.connect(_on_enchantment_pressed)
-	completion_actions.add_child(enchantment_button)
+	discard_button = Button.new()
+	discard_button.text = "Descartar seleccionada"
+	discard_button.custom_minimum_size = Vector2(190, 42)
+	discard_button.pressed.connect(_on_discard_pressed)
+	actions_row.add_child(discard_button)
+
+	undo_button = Button.new()
+	undo_button.text = "Deshacer"
+	undo_button.custom_minimum_size = Vector2(110, 42)
+	undo_button.pressed.connect(_on_undo_pressed)
+	actions_row.add_child(undo_button)
 
 
 func _create_hand_area(parent: VBoxContainer) -> void:
@@ -345,9 +340,11 @@ func _refresh_interface() -> void:
 
 	var last_card: CardInstance = game_state.get_last_discarded_card()
 	if last_card == null:
-		discard_label.text = "Sin\ncarta"
+		discard_label.text = "Sin cartas"
+		discard_pile_button.disabled = true
 	else:
 		discard_label.text = _get_card_display_text(last_card)
+		discard_pile_button.disabled = has_drawn_this_turn or game_state.is_game_over or active_player.hand.size() >= PlayerState.MAX_HAND_SIZE
 
 	for child in hand_grid.get_children():
 		child.queue_free()
@@ -385,19 +382,12 @@ func _refresh_interface() -> void:
 		]
 
 	draw_button.disabled = has_drawn_this_turn or game_state.deck.is_empty() or game_state.is_game_over
-	pickup_discard_button.disabled = has_drawn_this_turn or game_state.discard_pile.is_empty() or game_state.is_game_over
 	if active_player.hand.size() >= PlayerState.MAX_HAND_SIZE:
 		draw_button.disabled = true
-		pickup_discard_button.disabled = true
 
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over or not has_drawn_this_turn
 	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
-	completion_button.disabled = selected_cards.size() != 3 or game_state.is_game_over or not has_drawn_this_turn
-	enchantment_button.disabled = true
-	if selected_cards.size() == 1 and not game_state.is_game_over and has_drawn_this_turn:
-		var selected_definition: CardDefinition = selected_cards[0].definition
-		if selected_definition != null and selected_definition.card_type == CardDefinition.CardType.ENCHANTMENT:
-			enchantment_button.disabled = not game_controller.can_enchant_last_object_for_player(active_player, selected_cards[0])
+	completion_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 
 	if game_state.is_game_over:
 		for player in game_state.players:
@@ -514,6 +504,19 @@ func _on_complete_pressed() -> void:
 	if active_player == null or game_state.is_game_over:
 		return
 
+	if selected_cards.size() == 1:
+		var selected_card: CardInstance = selected_cards[0]
+		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.ENCHANTMENT:
+			if not game_controller.enchant_last_object_for_player(active_player, selected_card):
+				status_label.text = game_controller.enchantment_manager.last_error
+				_refresh_interface()
+				return
+
+			selected_cards.clear()
+			status_label.text = "%s ha utilizado un encantamiento y ha obtenido 4 puntos." % active_player.player_name
+			_refresh_interface()
+			return
+
 	var crafted_object: CraftedObject = game_controller.craft_selected_cards_for_player(active_player, selected_cards)
 	if crafted_object == null:
 		status_label.text = game_controller.crafting_manager.last_error
@@ -522,29 +525,6 @@ func _on_complete_pressed() -> void:
 
 	selected_cards.clear()
 	status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
-	_refresh_interface()
-
-
-func _on_enchantment_pressed() -> void:
-	if game_controller == null or game_controller.game_state == null:
-		return
-
-	var game_state: GameState = game_controller.game_state
-	if game_state.is_game_over or selected_cards.size() != 1:
-		return
-
-	var active_player: PlayerState = game_state.get_active_player()
-	if active_player == null:
-		return
-
-	var enchantment_card: CardInstance = selected_cards[0]
-	if not game_controller.enchant_last_object_for_player(active_player, enchantment_card):
-		status_label.text = game_controller.enchantment_manager.last_error
-		_refresh_interface()
-		return
-
-	selected_cards.clear()
-	status_label.text = "%s ha utilizado un encantamiento sobre el último objeto fabricado y ha obtenido 4 puntos." % active_player.player_name
 	_refresh_interface()
 
 
