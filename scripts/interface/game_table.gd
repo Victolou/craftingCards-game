@@ -18,7 +18,6 @@ var hand_grid: GridContainer
 var recipe_rows: Dictionary = {}
 var completion_slots: Array[Label] = []
 var completion_button: Button
-var undo_button: Button
 var draw_button: Button
 var discard_pile_button: Button
 var discard_button: Button
@@ -207,11 +206,6 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	discard_button.pressed.connect(_on_discard_pressed)
 	actions_row.add_child(discard_button)
 
-	undo_button = Button.new()
-	undo_button.text = "Deshacer"
-	undo_button.custom_minimum_size = Vector2(110, 42)
-	undo_button.pressed.connect(_on_undo_pressed)
-	actions_row.add_child(undo_button)
 
 
 func _create_hand_area(parent: VBoxContainer) -> void:
@@ -389,7 +383,6 @@ func _refresh_interface() -> void:
 		draw_button.disabled = true
 
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over or not has_drawn_this_turn
-	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 	completion_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 
 	if game_state.is_game_over:
@@ -473,6 +466,7 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 
 	if selected_cards.has(card):
 		selected_cards.erase(card)
+		status_label.text = "Carta deseleccionada. Quedan %d cartas seleccionadas." % selected_cards.size()
 	else:
 		if selected_cards.size() >= 3:
 			status_label.text = "El área de completar admite tres cartas."
@@ -480,20 +474,8 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 
 		selected_cards.append(card)
 
-	status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
-	_refresh_interface()
-
-
-func _on_undo_pressed() -> void:
-	if game_controller == null or game_controller.game_state == null:
-		return
-
-	if game_controller.game_state.is_game_over or selected_cards.is_empty():
-		return
-
-	var returned_cards: int = selected_cards.size()
-	selected_cards.clear()
-	status_label.text = "Se han devuelto %d cartas a tu mano." % returned_cards
+	if not selected_cards.has(card):
+		status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
 	_refresh_interface()
 
 
