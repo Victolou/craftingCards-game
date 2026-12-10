@@ -358,7 +358,7 @@ func _refresh_interface() -> void:
 			if selected_cards.has(card):
 				card_button.text = "✓ " + card_button.text
 
-			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn
+			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn or not _can_select_card(card)
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
 		else:
 			card_button.text = "Vacío"
@@ -412,6 +412,22 @@ func _is_special_card(card: CardInstance) -> bool:
 		return false
 
 	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD
+
+
+func _can_select_card(card: CardInstance) -> bool:
+	if selected_cards.has(card):
+		return true
+
+	if selected_cards.is_empty():
+		return true
+
+	if _is_special_card(selected_cards[0]):
+		return false
+
+	if _is_special_card(card):
+		return false
+
+	return selected_cards.size() < 3
 
 
 func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
