@@ -394,10 +394,24 @@ func _refresh_interface() -> void:
 
 func _update_completion_area() -> void:
 	for slot_index in range(completion_slots.size()):
-		if slot_index < selected_cards.size():
-			completion_slots[slot_index].text = _get_card_display_text(selected_cards[slot_index])
-		else:
-			completion_slots[slot_index].text = "Carta %d" % (slot_index + 1)
+		completion_slots[slot_index].text = "Carta %d" % (slot_index + 1)
+
+	if selected_cards.is_empty():
+		return
+
+	if _is_special_card(selected_cards[0]):
+		completion_slots[1].text = _get_card_display_text(selected_cards[0])
+		return
+
+	for card_index in range(selected_cards.size()):
+		completion_slots[card_index].text = _get_card_display_text(selected_cards[card_index])
+
+
+func _is_special_card(card: CardInstance) -> bool:
+	if card == null or card.definition == null:
+		return false
+
+	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD
 
 
 func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
@@ -468,12 +482,25 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 		selected_cards.erase(card)
 		status_label.text = "Carta deseleccionada. Quedan %d cartas seleccionadas." % selected_cards.size()
 	else:
+		var selecting_special: bool = _is_special_card(card)
+
+		if selecting_special and not selected_cards.is_empty():
+			status_label.text = "Retira primero las cartas del área de completar para colocar una carta especial."
+			return
+
+		if not selecting_special and not selected_cards.is_empty() and _is_special_card(selected_cards[0]):
+			status_label.text = "Retira primero la carta especial para colocar materiales."
+			return
+
 		if selected_cards.size() >= 3:
-			status_label.text = "El área de completar admite tres cartas."
+			status_label.text = "El área de completar admite tres materiales."
 			return
 
 		selected_cards.append(card)
-		status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
+		if selecting_special:
+			status_label.text = "Carta especial colocada en el espacio central."
+		else:
+			status_label.text = "Materiales seleccionados: %d de 3." % selected_cards.size()
 
 	_refresh_interface()
 
