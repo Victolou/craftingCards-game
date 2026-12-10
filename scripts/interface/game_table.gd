@@ -473,9 +473,8 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 			return
 
 		selected_cards.append(card)
-
-	if not selected_cards.has(card):
 		status_label.text = "Cartas seleccionadas: %d de 3." % selected_cards.size()
+
 	_refresh_interface()
 
 
@@ -610,4 +609,3 @@ func _on_initialization_failed(errors: Array[String]) -> void:
 	draw_button.disabled = true
 	discard_button.disabled = true
 	completion_button.disabled = true
-	undo_button.disabled = true
