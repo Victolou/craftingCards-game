@@ -8,12 +8,14 @@ var game_state: GameState
 var deck_manager: DeckManager
 var crafting_manager: CraftingManager
 var enchantment_manager: EnchantmentManager
+var gold_card_manager: GoldCardManager
 
 
 func _ready() -> void:
 	deck_manager = DeckManager.new()
 	crafting_manager = CraftingManager.new()
 	enchantment_manager = EnchantmentManager.new()
+	gold_card_manager = GoldCardManager.new()
 
 
 func initialize_game() -> bool:
@@ -25,6 +27,9 @@ func initialize_game() -> bool:
 
 	if enchantment_manager == null:
 		enchantment_manager = EnchantmentManager.new()
+
+	if gold_card_manager == null:
+		gold_card_manager = GoldCardManager.new()
 
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
@@ -107,3 +112,17 @@ func enchant_last_object_for_player(player: PlayerState, enchantment_card: CardI
 		enchantment_manager = EnchantmentManager.new()
 
 	return enchantment_manager.enchant_last_crafted_object(game_state, player, enchantment_card)
+
+
+func can_use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> bool:
+	if gold_card_manager == null:
+		gold_card_manager = GoldCardManager.new()
+
+	return gold_card_manager.can_use_gold_card(game_state, player, gold_card)
+
+
+func use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> int:
+	if gold_card_manager == null:
+		gold_card_manager = GoldCardManager.new()
+
+	return gold_card_manager.use_gold_card(game_state, player, gold_card)
