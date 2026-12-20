@@ -2,8 +2,6 @@ class_name EnchantmentManager
 extends RefCounted
 
 const ENCHANTMENT_POINTS_X2: int = 8
-const VICTORY_SCORE_X2: int = 70
-
 var last_error: String = ""
 
 
@@ -68,8 +66,5 @@ func enchant_last_crafted_object(game_state: GameState, player: PlayerState, enc
 	game_state.crafted_objects.erase(target_object)
 	player.add_points(ENCHANTMENT_POINTS_X2)
 
-	if player.score_x2 >= VICTORY_SCORE_X2:
-		game_state.is_game_over = true
-		game_state.winner_player_id = player.player_id
 
 	return true
