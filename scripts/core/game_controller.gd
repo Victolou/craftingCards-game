@@ -91,13 +91,19 @@ func craft_selected_cards_for_player(player: PlayerState, selected_cards: Array[
 	if crafting_manager == null:
 		crafting_manager = CraftingManager.new()
 
-	return crafting_manager.craft_selected_cards(game_state, player, selected_cards)
+	var crafted_object: CraftedObject = crafting_manager.craft_selected_cards(game_state, player, selected_cards)
+	if crafted_object != null:
+		_evaluate_game_end()
+	return crafted_object
 
 func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> CraftedObject:
 	if crafting_manager == null:
 		crafting_manager = CraftingManager.new()
 
-	return crafting_manager.craft_recipe(game_state, player, recipe_id)
+	var crafted_object: CraftedObject = crafting_manager.craft_recipe(game_state, player, recipe_id)
+	if crafted_object != null:
+		_evaluate_game_end()
+	return crafted_object
 
 
 func can_enchant_last_object_for_player(player: PlayerState, enchantment_card: CardInstance) -> bool:
@@ -111,7 +117,10 @@ func enchant_last_object_for_player(player: PlayerState, enchantment_card: CardI
 	if enchantment_manager == null:
 		enchantment_manager = EnchantmentManager.new()
 
-	return enchantment_manager.enchant_last_crafted_object(game_state, player, enchantment_card)
+	var enchanted: bool = enchantment_manager.enchant_last_crafted_object(game_state, player, enchantment_card)
+	if enchanted:
+		_evaluate_game_end()
+	return enchanted
 
 
 func can_use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> bool:
@@ -125,4 +134,37 @@ func use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> i
 	if gold_card_manager == null:
 		gold_card_manager = GoldCardManager.new()
 
-	return gold_card_manager.use_gold_card(game_state, player, gold_card)
+	var cards_drawn: int = gold_card_manager.use_gold_card(game_state, player, gold_card)
+	if cards_drawn >= 0:
+		_evaluate_game_end()
+	return cards_drawn
+
+
+func _evaluate_game_end() -> void:
+	if game_state == null or game_state.is_game_over:
+		return
+
+	for player in game_state.players:
+		if player.score_x2 >= 70:
+			game_state.is_game_over = true
+			game_state.is_draw = false
+			game_state.winner_player_id = player.player_id
+			return
+
+	if game_state.crafted_recipe_ids.size() < GameCatalog.get_recipe_definitions().size():
+		return
+
+	if not game_state.crafted_objects.is_empty():
+		return
+
+	game_state.is_game_over = true
+	var first_player: PlayerState = game_state.players[0]
+	var second_player: PlayerState = game_state.players[1]
+
+	if first_player.score_x2 == second_player.score_x2:
+		game_state.is_draw = true
+		game_state.winner_player_id = -1
+	elif first_player.score_x2 > second_player.score_x2:
+		game_state.winner_player_id = first_player.player_id
+	else:
+		game_state.winner_player_id = second_player.player_id
