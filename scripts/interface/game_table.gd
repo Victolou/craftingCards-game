@@ -547,6 +547,18 @@ func _on_complete_pressed() -> void:
 			_refresh_interface()
 			return
 
+		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.GOLD:
+			var cards_drawn: int = game_controller.use_gold_card_for_player(active_player, selected_card)
+			if cards_drawn < 0:
+				status_label.text = game_controller.gold_card_manager.last_error
+				_refresh_interface()
+				return
+
+			selected_cards.clear()
+			status_label.text = "%s ha utilizado una moneda de oro: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
+			_refresh_interface()
+			return
+
 	var crafted_object: CraftedObject = game_controller.craft_selected_cards_for_player(active_player, selected_cards)
 	if crafted_object == null:
 		status_label.text = game_controller.crafting_manager.last_error
