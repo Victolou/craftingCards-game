@@ -4,8 +4,6 @@ extends RefCounted
 const GOLD_COST_X2: int = 6
 const REQUIRED_FREE_HAND_SLOTS: int = 2
 const MAX_CARDS_TO_DRAW: int = 2
-const VICTORY_SCORE_X2: int = 70
-
 var last_error: String = ""
 
 
