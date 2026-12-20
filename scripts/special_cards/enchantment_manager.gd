@@ -20,11 +20,11 @@ func can_enchant(game_state: GameState, player: PlayerState, enchantment_card: C
 	if enchantment_card.definition.card_type != CardDefinition.CardType.ENCHANTMENT:
 		return false
 
-	var target_object: CraftedObject = game_state.last_crafted_object
-	if target_object == null or not game_state.crafted_objects.has(target_object):
-		return false
+	for target_object in game_state.crafted_objects:
+		if target_object.recipe_id == enchantment_card.definition.recipe_id:
+			return true
 
-	return enchantment_card.definition.recipe_id == target_object.recipe_id
+	return false
 
 
 func enchant_last_crafted_object(game_state: GameState, player: PlayerState, enchantment_card: CardInstance) -> bool:
@@ -54,13 +54,14 @@ func enchant_last_crafted_object(game_state: GameState, player: PlayerState, enc
 		last_error = "La carta seleccionada no es un encantamiento."
 		return false
 
-	var target_object: CraftedObject = game_state.last_crafted_object
-	if target_object == null or not game_state.crafted_objects.has(target_object):
-		last_error = "No hay un último objeto fabricado disponible para encantar."
-		return false
+	var target_object: CraftedObject
+	for crafted_object in game_state.crafted_objects:
+		if crafted_object.recipe_id == enchantment_card.definition.recipe_id:
+			target_object = crafted_object
+			break
 
-	if enchantment_card.definition.recipe_id != target_object.recipe_id:
-		last_error = "Este encantamiento no corresponde al último objeto fabricado."
+	if target_object == null:
+		last_error = "No hay ningún objeto fabricado que corresponda a este encantamiento."
 		return false
 
 	player.hand.erase(enchantment_card)
