@@ -1,8 +1,6 @@
 class_name CraftingManager
 extends RefCounted
 
-const VICTORY_SCORE_X2: int = 70
-
 var last_error: String = ""
 
 
@@ -72,9 +70,6 @@ func craft_recipe(game_state: GameState, player: PlayerState, recipe_id: StringN
 	player.crafted_recipe_ids.append(recipe.recipe_id)
 	player.add_points(object_points_x2)
 
-	if player.score_x2 >= VICTORY_SCORE_X2:
-		game_state.is_game_over = true
-		game_state.winner_player_id = player.player_id
 
 	return crafted_object
 
@@ -151,9 +146,6 @@ func craft_selected_cards(game_state: GameState, player: PlayerState, selected_c
 	player.crafted_recipe_ids.append(matched_recipe.recipe_id)
 	player.add_points(object_points_x2)
 
-	if player.score_x2 >= VICTORY_SCORE_X2:
-		game_state.is_game_over = true
-		game_state.winner_player_id = player.player_id
 
 	return crafted_object
 
