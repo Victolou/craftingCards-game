@@ -511,10 +511,16 @@ func _refresh_interface() -> void:
 	completion_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 
 	if game_state.is_game_over:
-		for player in game_state.players:
-			if player.player_id == game_state.winner_player_id:
-				status_label.text = "%s ha alcanzado los 35 puntos y ha ganado la partida." % player.player_name
-				break
+		if game_state.is_draw:
+			status_label.text = "La partida ha terminado en empate. Ambos jugadores tienen %s puntos." % str(active_player.get_score_points())
+		else:
+			for player in game_state.players:
+				if player.player_id == game_state.winner_player_id:
+					if player.get_score_points() >= 35.0:
+						status_label.text = "%s ha alcanzado los 35 puntos y ha ganado la partida." % player.player_name
+					else:
+						status_label.text = "Se han agotado las posibilidades de conseguir puntos. %s gana con %s puntos." % [player.player_name, str(player.get_score_points())]
+					break
 
 
 func _update_completion_area() -> void:
