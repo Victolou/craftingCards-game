@@ -403,8 +403,11 @@ func _update_completion_area() -> void:
 		completion_slots[1].text = _get_card_display_text(selected_cards[0])
 		return
 
+	var slot_order: Array[int] = [1, 0, 2]
+
 	for card_index in range(selected_cards.size()):
-		completion_slots[card_index].text = _get_card_display_text(selected_cards[card_index])
+		var slot_index: int = slot_order[card_index]
+		completion_slots[slot_index].text = _get_card_display_text(selected_cards[card_index])
 
 
 func _is_special_card(card: CardInstance) -> bool:
