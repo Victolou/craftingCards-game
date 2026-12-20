@@ -436,8 +436,9 @@ func _advance_to_next_player() -> void:
 	if game_state.players.is_empty():
 		return
 
-	_advance_to_next_player()
-	_start_initial_turn_timer()
+	game_state.active_player_index = (game_state.active_player_index + 1) % game_state.players.size()
+	has_drawn_this_turn = false
+	selected_cards.clear()
 
 
 func _refresh_interface() -> void:
@@ -776,9 +777,8 @@ func _on_discard_pressed() -> void:
 		return
 
 	var finished_player_name: String = active_player.player_name
-	game_state.active_player_index = (game_state.active_player_index + 1) % game_state.players.size()
-	has_drawn_this_turn = false
-	selected_cards.clear()
+	_advance_to_next_player()
+	_start_initial_turn_timer()
 
 	var next_player: PlayerState = game_state.get_active_player()
 	status_label.text = "%s ha descartado %s. Ahora juega %s." % [
