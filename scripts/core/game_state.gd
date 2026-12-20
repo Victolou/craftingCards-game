@@ -9,6 +9,7 @@ var last_crafted_object: CraftedObject
 var crafted_recipe_ids: Array[StringName] = []
 var active_player_index: int = 0
 var is_game_over: bool = false
+var is_draw: bool = false
 var winner_player_id: int = -1
 
 
