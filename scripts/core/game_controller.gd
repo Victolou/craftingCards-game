@@ -96,7 +96,7 @@ func craft_selected_cards_for_player(player: PlayerState, selected_cards: Array[
 
 	var crafted_object: CraftedObject = crafting_manager.craft_selected_cards(game_state, player, selected_cards)
 	if crafted_object != null:
-		_evaluate_game_end()
+		_evaluate_match_victory()
 	return crafted_object
 
 func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> CraftedObject:
@@ -105,7 +105,7 @@ func craft_recipe_for_player(player: PlayerState, recipe_id: StringName) -> Craf
 
 	var crafted_object: CraftedObject = crafting_manager.craft_recipe(game_state, player, recipe_id)
 	if crafted_object != null:
-		_evaluate_game_end()
+		_evaluate_match_victory()
 	return crafted_object
 
 
@@ -122,7 +122,7 @@ func enchant_last_object_for_player(player: PlayerState, enchantment_card: CardI
 
 	var enchanted: bool = enchantment_manager.enchant_last_crafted_object(game_state, player, enchantment_card)
 	if enchanted:
-		_evaluate_game_end()
+		_evaluate_match_victory()
 	return enchanted
 
 
@@ -139,7 +139,7 @@ func use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> i
 
 	var cards_drawn: int = gold_card_manager.use_gold_card(game_state, player, gold_card)
 	if cards_drawn >= 0:
-		_evaluate_game_end()
+		_evaluate_match_victory()
 	return cards_drawn
 
 
