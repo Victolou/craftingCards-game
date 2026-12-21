@@ -423,6 +423,9 @@ func _on_inactivity_timer_expired() -> void:
 
 	if not round_finished:
 		_advance_to_next_player()
+	else:
+		has_drawn_this_turn = false
+		selected_cards.clear()
 
 	if removed_card == null:
 		status_label.text = "%s no ha realizado ninguna acción. Su turno ha terminado automáticamente." % finished_player_name
@@ -685,6 +688,8 @@ func _on_complete_pressed() -> void:
 			selected_cards.clear()
 			var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 			if round_finished:
+				has_drawn_this_turn = false
+				selected_cards.clear()
 				if game_state.is_game_over:
 					status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % active_player.player_name
 				else:
@@ -718,6 +723,8 @@ func _on_complete_pressed() -> void:
 	selected_cards.clear()
 	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 	if round_finished:
+		has_drawn_this_turn = false
+		selected_cards.clear()
 		if game_state.is_game_over:
 			status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % active_player.player_name
 		else:
@@ -809,6 +816,9 @@ func _on_discard_pressed() -> void:
 	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 	if not round_finished:
 		_advance_to_next_player()
+	else:
+		has_drawn_this_turn = false
+		selected_cards.clear()
 
 	_start_initial_turn_timer()
 
