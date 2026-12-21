@@ -3,7 +3,6 @@ extends Control
 const HAND_SLOT_COUNT: int = 10
 const HAND_COLUMNS: int = 5
 const INITIAL_TURN_TIME: float = 30.0
-const INACTIVITY_TURN_TIME: float = 30.0
 const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
 const RECIPE_COLOR_PLAYER: Color = Color(0.25, 0.75, 0.38, 1.0)
 const RECIPE_COLOR_OPPONENT: Color = Color(0.85, 0.25, 0.28, 1.0)
@@ -46,10 +45,7 @@ func _process(delta: float) -> void:
 	if timer_remaining > 0.0:
 		return
 
-	if is_initial_timer_active:
-		_on_initial_timer_expired()
-	else:
-		_on_inactivity_timer_expired()
+	_on_turn_timer_expired()
 
 
 func _build_interface() -> void:
@@ -346,13 +342,6 @@ func _start_initial_turn_timer() -> void:
 	_update_timer_label()
 
 
-func _start_inactivity_timer() -> void:
-	timer_remaining = INACTIVITY_TURN_TIME
-	is_initial_timer_active = false
-	is_turn_timer_active = true
-	_update_timer_label()
-
-
 func _stop_turn_timer() -> void:
 	timer_remaining = 0.0
 	is_initial_timer_active = false
@@ -371,33 +360,7 @@ func _update_timer_label() -> void:
 	timer_label.text = str(ceili(timer_remaining))
 
 
-func _on_initial_timer_expired() -> void:
-	if game_controller == null or game_controller.game_state == null:
-		_stop_turn_timer()
-		return
-
-	var game_state: GameState = game_controller.game_state
-	var active_player: PlayerState = game_state.get_active_player()
-
-	if active_player == null or game_state.is_game_over:
-		_stop_turn_timer()
-		return
-
-	var drawn_card: CardInstance = game_controller.draw_card_for_player(active_player)
-	if drawn_card == null:
-		_stop_turn_timer()
-		status_label.text = "Se agotó el tiempo, pero no se pudo robar una carta."
-		_refresh_interface()
-		return
-
-	has_drawn_this_turn = true
-	selected_cards.clear()
-	_start_inactivity_timer()
-	status_label.text = "Se agotó el tiempo inicial. %s ha robado una carta automáticamente." % active_player.player_name
-	_refresh_interface()
-
-
-func _on_inactivity_timer_expired() -> void:
+func _on_turn_timer_expired() -> void:
 	if game_controller == null or game_controller.game_state == null:
 		_stop_turn_timer()
 		return
@@ -412,11 +375,19 @@ func _on_inactivity_timer_expired() -> void:
 		_stop_turn_timer()
 		return
 
+	var player_name: String = active_player.player_name
+	var drawn_automatically: bool = false
+
+	if not has_drawn_this_turn:
+		var drawn_card: CardInstance = game_controller.draw_card_for_player(active_player)
+		if drawn_card != null:
+			has_drawn_this_turn = true
+			drawn_automatically = true
+
 	var removed_card: CardInstance = null
 	if not active_player.hand.is_empty():
 		removed_card = game_controller.discard_last_card_from_player(active_player)
 
-	var finished_player_name: String = active_player.player_name
 	var round_finished: bool = false
 	if removed_card != null:
 		round_finished = game_controller.resolve_player_hand_after_action(active_player)
@@ -427,16 +398,21 @@ func _on_inactivity_timer_expired() -> void:
 		has_drawn_this_turn = false
 		selected_cards.clear()
 
-	if removed_card == null:
-		status_label.text = "%s no ha realizado ninguna acción. Su turno ha terminado automáticamente." % finished_player_name
-	elif round_finished:
-		status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [finished_player_name, game_state.round_number]
+	if round_finished:
+		if game_state.is_game_over:
+			status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % player_name
+		else:
+			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [player_name, game_state.round_number]
+	elif removed_card != null:
+		if drawn_automatically:
+			status_label.text = "Se agotaron los 30 segundos. %s ha robado una carta y descartado automáticamente su última carta: %s." % [player_name, removed_card.definition.display_name]
+		else:
+			status_label.text = "Se agotaron los 30 segundos. %s ha descartado automáticamente su última carta: %s." % [player_name, removed_card.definition.display_name]
 	else:
-		status_label.text = "%s no ha realizado ninguna acción. Se ha descartado automáticamente su última carta: %s." % [finished_player_name, removed_card.definition.display_name]
+		status_label.text = "Se agotaron los 30 segundos. No había cartas que descartar para %s." % player_name
 
 	_start_initial_turn_timer()
 	_refresh_interface()
-
 
 func _advance_to_next_player() -> void:
 	if game_controller == null or game_controller.game_state == null:
@@ -751,7 +727,6 @@ func _on_draw_pressed() -> void:
 
 	has_drawn_this_turn = true
 	selected_cards.clear()
-	_start_inactivity_timer()
 	status_label.text = "%s ha robado una carta." % active_player.player_name
 	_refresh_interface()
 
@@ -776,7 +751,6 @@ func _on_pickup_discard_pressed() -> void:
 
 	has_drawn_this_turn = true
 	selected_cards.clear()
-	_start_inactivity_timer()
 	status_label.text = "%s ha recogido la última carta descartada." % active_player.player_name
 	_refresh_interface()
 
