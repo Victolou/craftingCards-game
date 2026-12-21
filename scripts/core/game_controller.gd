@@ -10,6 +10,9 @@ var crafting_manager: CraftingManager
 var enchantment_manager: EnchantmentManager
 var gold_card_manager: GoldCardManager
 
+const ROUND_BONUS_X2: int = 20
+const VICTORY_SCORE_X2: int = 200
+
 
 func _ready() -> void:
 	deck_manager = DeckManager.new()
@@ -140,31 +143,70 @@ func use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> i
 	return cards_drawn
 
 
-func _evaluate_game_end() -> void:
+
+func resolve_player_hand_after_action(player: PlayerState) -> bool:
+	if game_state == null or player == null or game_state.is_game_over:
+		return false
+
+	if not game_state.players.has(player):
+		return false
+
+	if player.hand.is_empty():
+		_finish_round(player)
+		return true
+
+	_evaluate_match_victory()
+	return false
+
+
+func _finish_round(round_winner: PlayerState) -> void:
+	if game_state == null or round_winner == null or game_state.is_game_over:
+		return
+
+	round_winner.add_points(ROUND_BONUS_X2)
+	game_state.last_round_winner_id = round_winner.player_id
+
+	if round_winner.score_x2 >= VICTORY_SCORE_X2:
+		game_state.is_game_over = true
+		game_state.is_draw = false
+		game_state.winner_player_id = round_winner.player_id
+		return
+
+	var next_player_index: int = game_state.players.find(round_winner)
+	if next_player_index < 0:
+		return
+
+	next_player_index = (next_player_index + 1) % game_state.players.size()
+
+	game_state.round_number += 1
+	game_state.deck = GameCatalog.create_deck()
+	game_state.discard_pile.clear()
+	game_state.crafted_objects.clear()
+	game_state.last_crafted_object = null
+	game_state.crafted_recipe_ids.clear()
+	game_state.is_draw = false
+	game_state.winner_player_id = -1
+
+	for player in game_state.players:
+		player.hand.clear()
+		player.crafted_recipe_ids.clear()
+
+	game_state.active_player_index = next_player_index
+	deck_manager.shuffle_deck(game_state)
+
+	if not deck_manager.deal_initial_hands(game_state):
+		game_state.is_game_over = true
+		game_state.winner_player_id = -1
+		game_state.is_draw = true
+
+
+func _evaluate_match_victory() -> void:
 	if game_state == null or game_state.is_game_over:
 		return
 
 	for player in game_state.players:
-		if player.score_x2 >= 70:
+		if player.score_x2 >= VICTORY_SCORE_X2:
 			game_state.is_game_over = true
 			game_state.is_draw = false
 			game_state.winner_player_id = player.player_id
 			return
-
-	if game_state.crafted_recipe_ids.size() < GameCatalog.get_recipe_definitions().size():
-		return
-
-	if not game_state.crafted_objects.is_empty():
-		return
-
-	game_state.is_game_over = true
-	var first_player: PlayerState = game_state.players[0]
-	var second_player: PlayerState = game_state.players[1]
-
-	if first_player.score_x2 == second_player.score_x2:
-		game_state.is_draw = true
-		game_state.winner_player_id = -1
-	elif first_player.score_x2 > second_player.score_x2:
-		game_state.winner_player_id = first_player.player_id
-	else:
-		game_state.winner_player_id = second_player.player_id
