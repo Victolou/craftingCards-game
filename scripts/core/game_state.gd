@@ -11,6 +11,8 @@ var active_player_index: int = 0
 var is_game_over: bool = false
 var is_draw: bool = false
 var winner_player_id: int = -1
+var round_number: int = 1
+var last_round_winner_id: int = -1
 
 
 func get_active_player() -> PlayerState:
