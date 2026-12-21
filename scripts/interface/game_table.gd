@@ -662,8 +662,6 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 		else:
 			status_label.text = "Materiales seleccionados: %d de 3." % selected_cards.size()
 
-	if has_drawn_this_turn:
-		_start_inactivity_timer()
 	_refresh_interface()
 
 
@@ -696,7 +694,6 @@ func _on_complete_pressed() -> void:
 					status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
 				_start_initial_turn_timer()
 			else:
-				_start_inactivity_timer()
 				status_label.text = "%s ha utilizado un encantamiento y ha obtenido 4 puntos." % active_player.player_name
 			_refresh_interface()
 			return
@@ -709,7 +706,6 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
-			_start_inactivity_timer()
 			status_label.text = "%s ha utilizado una moneda de oro: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
 			_refresh_interface()
 			return
@@ -731,7 +727,6 @@ func _on_complete_pressed() -> void:
 			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
 		_start_initial_turn_timer()
 	else:
-		_start_inactivity_timer()
 		status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
 	_refresh_interface()
 
