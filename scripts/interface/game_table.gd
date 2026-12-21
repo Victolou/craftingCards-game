@@ -417,10 +417,17 @@ func _on_inactivity_timer_expired() -> void:
 		removed_card = game_controller.discard_last_card_from_player(active_player)
 
 	var finished_player_name: String = active_player.player_name
-	_advance_to_next_player()
+	var round_finished: bool = false
+	if removed_card != null:
+		round_finished = game_controller.resolve_player_hand_after_action(active_player)
+
+	if not round_finished:
+		_advance_to_next_player()
 
 	if removed_card == null:
 		status_label.text = "%s no ha realizado ninguna acción. Su turno ha terminado automáticamente." % finished_player_name
+	elif round_finished:
+		status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [finished_player_name, game_state.round_number]
 	else:
 		status_label.text = "%s no ha realizado ninguna acción. Se ha descartado automáticamente su última carta: %s." % [finished_player_name, removed_card.definition.display_name]
 
@@ -456,7 +463,7 @@ func _refresh_interface() -> void:
 		_stop_turn_timer()
 		turn_label.text = "Partida terminada"
 	else:
-		turn_label.text = "Turno de: %s" % active_player.player_name
+		turn_label.text = "Ronda %d · Turno de: %s" % [game_state.round_number, active_player.player_name]
 
 	deck_label.text = "Mazo: %d cartas" % game_state.deck.size()
 
@@ -496,7 +503,7 @@ func _refresh_interface() -> void:
 
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
-		var remaining_points: float = maxf(0.0, 35.0 - player.get_score_points())
+		var remaining_points: float = maxf(0.0, 100.0 - player.get_score_points())
 		score_labels[player_index].text = "%s: %s puntos · faltan %s" % [
 			player.player_name,
 			str(player.get_score_points()),
@@ -516,10 +523,10 @@ func _refresh_interface() -> void:
 		else:
 			for player in game_state.players:
 				if player.player_id == game_state.winner_player_id:
-					if player.get_score_points() >= 35.0:
-						status_label.text = "%s ha alcanzado los 35 puntos y ha ganado la partida." % player.player_name
+					if player.get_score_points() >= 100.0:
+						status_label.text = "%s ha alcanzado los 100 puntos y ha ganado la partida." % player.player_name
 					else:
-						status_label.text = "Se han agotado las posibilidades de conseguir puntos. %s gana con %s puntos." % [player.player_name, str(player.get_score_points())]
+						status_label.text = "La partida ha terminado. %s gana con %s puntos." % [player.player_name, str(player.get_score_points())]
 					break
 
 
@@ -676,8 +683,16 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
-			_start_inactivity_timer()
-			status_label.text = "%s ha utilizado un encantamiento y ha obtenido 4 puntos." % active_player.player_name
+			var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
+			if round_finished:
+				if game_state.is_game_over:
+					status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % active_player.player_name
+				else:
+					status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
+				_start_initial_turn_timer()
+			else:
+				_start_inactivity_timer()
+				status_label.text = "%s ha utilizado un encantamiento y ha obtenido 4 puntos." % active_player.player_name
 			_refresh_interface()
 			return
 
@@ -701,8 +716,16 @@ func _on_complete_pressed() -> void:
 		return
 
 	selected_cards.clear()
-	_start_inactivity_timer()
-	status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
+	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
+	if round_finished:
+		if game_state.is_game_over:
+			status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % active_player.player_name
+		else:
+			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
+		_start_initial_turn_timer()
+	else:
+		_start_inactivity_timer()
+		status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
 	_refresh_interface()
 
 
@@ -783,15 +806,24 @@ func _on_discard_pressed() -> void:
 		return
 
 	var finished_player_name: String = active_player.player_name
-	_advance_to_next_player()
+	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
+	if not round_finished:
+		_advance_to_next_player()
+
 	_start_initial_turn_timer()
 
-	var next_player: PlayerState = game_state.get_active_player()
-	status_label.text = "%s ha descartado %s. Ahora juega %s." % [
-		finished_player_name,
-		removed_card.definition.display_name,
-		next_player.player_name
-	]
+	if round_finished:
+		if game_state.is_game_over:
+			status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % finished_player_name
+		else:
+			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [finished_player_name, game_state.round_number]
+	else:
+		var next_player: PlayerState = game_state.get_active_player()
+		status_label.text = "%s ha descartado %s. Ahora juega %s." % [
+			finished_player_name,
+			removed_card.definition.display_name,
+			next_player.player_name
+		]
 	_refresh_interface()
 
 
