@@ -4,7 +4,8 @@ extends Resource
 enum CardType {
 	MATERIAL,
 	ENCHANTMENT,
-	GOLD
+	GOLD,
+	EXCHANGE
 }
 
 @export var card_id: StringName
