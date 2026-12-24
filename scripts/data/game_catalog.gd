@@ -66,7 +66,7 @@ static func create_deck() -> Array[CardInstance]:
 	for copy_index in range(GOLD_CARD_COUNT):
 		var gold := CardDefinition.new()
 		gold.card_id = StringName("gold_%02d" % [copy_index + 1])
-		gold.display_name = "Moneda de oro"
+		gold.display_name = "Pagar"
 		gold.card_type = CardDefinition.CardType.GOLD
 		deck.append(CardInstance.new(gold))
 
