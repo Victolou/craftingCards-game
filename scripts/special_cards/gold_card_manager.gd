@@ -45,7 +45,7 @@ func use_gold_card(game_state: GameState, player: PlayerState, gold_card: CardIn
 		return -1
 
 	if gold_card == null or gold_card.definition == null:
-		last_error = "No se ha seleccionado una moneda de oro válida."
+		last_error = "No se ha seleccionado una carta Pagar válida."
 		return -1
 
 	if not player.hand.has(gold_card):
@@ -53,15 +53,15 @@ func use_gold_card(game_state: GameState, player: PlayerState, gold_card: CardIn
 		return -1
 
 	if gold_card.definition.card_type != CardDefinition.CardType.GOLD:
-		last_error = "La carta seleccionada no es una moneda de oro."
+		last_error = "La carta seleccionada no es una carta Pagar."
 		return -1
 
 	if player.get_score_points() < 3.0:
-		last_error = "Necesitas al menos 3 puntos para utilizar una moneda de oro."
+		last_error = "Necesitas al menos 3 puntos para usar Pagar."
 		return -1
 
 	if not player.has_hand_space(REQUIRED_FREE_HAND_SLOTS):
-		last_error = "Necesitas al menos 2 espacios libres en tu mano antes de utilizar la moneda."
+		last_error = "Necesitas al menos 2 espacios libres en tu mano antes de usar Pagar."
 		return -1
 
 	if game_state.deck.is_empty():
