@@ -1,8 +1,9 @@
 class_name GameCatalog
 extends RefCounted
 
-const EXPECTED_DECK_SIZE: int = 39
+const EXPECTED_DECK_SIZE: int = 40
 const GOLD_CARD_COUNT: int = 3
+const EXCHANGE_CARD_COUNT: int = 1
 
 const MATERIAL_ORE: StringName = &"ore"
 const MATERIAL_WOOD: StringName = &"wood"
@@ -69,6 +70,13 @@ static func create_deck() -> Array[CardInstance]:
 		gold.display_name = "Pagar"
 		gold.card_type = CardDefinition.CardType.GOLD
 		deck.append(CardInstance.new(gold))
+
+	for copy_index in range(EXCHANGE_CARD_COUNT):
+		var exchange := CardDefinition.new()
+		exchange.card_id = StringName("exchange_%02d" % [copy_index + 1])
+		exchange.display_name = "Intercambios"
+		exchange.card_type = CardDefinition.CardType.EXCHANGE
+		deck.append(CardInstance.new(exchange))
 
 	return deck
 
