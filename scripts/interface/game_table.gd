@@ -564,7 +564,7 @@ func _is_special_card(card: CardInstance) -> bool:
 	if card == null or card.definition == null:
 		return false
 
-	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD or card.definition.card_type == CardDefinition.CardType.EXCHANGE
+	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD or card.definition.card_type == CardDefinition.CardType.EXCHANGE or card.definition.card_type == CardDefinition.CardType.RECYCLING
 
 
 func _can_select_card(card: CardInstance) -> bool:
@@ -653,6 +653,8 @@ func _get_card_display_text(card: CardInstance) -> String:
 
 		CardDefinition.CardType.EXCHANGE:
 			description += "\nIntercambia dos cartas tuyas por la primera y la última del rival"
+		CardDefinition.CardType.RECYCLING:
+			description += "\nDescompone la última pieza y recupera sus materiales"
 
 	return description
 
@@ -775,6 +777,27 @@ func _on_complete_pressed() -> void:
 
 			selected_cards.clear()
 			status_label.text = "%s ha utilizado una carta Pagar: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
+			_refresh_interface()
+			return
+
+		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.RECYCLING:
+			if not game_controller.use_recycling_card_for_player(active_player, selected_card):
+				status_label.text = game_controller.recycling_card_manager.last_error
+				_refresh_interface()
+				return
+
+			selected_cards.clear()
+			var round_finished_after_recycling: bool = game_controller.resolve_player_hand_after_action(active_player)
+			if round_finished_after_recycling:
+				has_drawn_this_turn = false
+				selected_cards.clear()
+				if game_state.is_game_over:
+					status_label.text = "%s ha ganado la partida al alcanzar los 100 puntos, incluida la bonificación de ronda." % active_player.player_name
+				else:
+					status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
+				_start_initial_turn_timer()
+			else:
+				status_label.text = "%s ha utilizado Reciclar: recupera los materiales y se descuentan los puntos de la pieza." % active_player.player_name
 			_refresh_interface()
 			return
 
