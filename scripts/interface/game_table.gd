@@ -617,7 +617,7 @@ func _get_card_display_text(card: CardInstance) -> String:
 		CardDefinition.CardType.ENCHANTMENT:
 			description += "\nEncantamiento"
 		CardDefinition.CardType.GOLD:
-			description += "\nMoneda · -3 puntos y roba 2"
+			description += "\nPagar · -3 puntos y roba 2"
 
 	return description
 
@@ -698,7 +698,7 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
-			status_label.text = "%s ha utilizado una moneda de oro: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
+			status_label.text = "%s ha utilizado una carta Pagar: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
 			_refresh_interface()
 			return
 
