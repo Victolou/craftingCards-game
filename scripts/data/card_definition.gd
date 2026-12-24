@@ -5,7 +5,8 @@ enum CardType {
 	MATERIAL,
 	ENCHANTMENT,
 	GOLD,
-	EXCHANGE
+	EXCHANGE,
+	RECYCLING
 }
 
 @export var card_id: StringName
