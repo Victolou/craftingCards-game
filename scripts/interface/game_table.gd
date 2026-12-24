@@ -585,7 +585,7 @@ func _can_select_card(card: CardInstance) -> bool:
 
 	if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
 		for selected_card in selected_cards:
-			if _is_special_card(selected_card):
+			if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
 				return false
 		return selected_cards.size() < 3
 
@@ -688,12 +688,12 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 
 		if selecting_exchange:
 			for selected_card in selected_cards:
-				if _is_special_card(selected_card):
-					status_label.text = "Intercambios solo puede combinarse con dos cartas normales."
+				if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+					status_label.text = "Intercambios no puede combinarse con otra carta Intercambios."
 					return
 
-		if has_exchange_card and _is_special_card(card):
-			status_label.text = "Intercambios solo puede combinarse con dos cartas normales."
+		if has_exchange_card and card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+			status_label.text = "Intercambios no puede combinarse con otra carta Intercambios."
 			return
 
 		if not selecting_exchange and not has_exchange_card and not selected_cards.is_empty() and (_is_special_card(card) or _is_special_card(selected_cards[0])):
@@ -706,7 +706,7 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 
 		selected_cards.append(card)
 		if selecting_exchange:
-			status_label.text = "Intercambios colocado. Selecciona otras dos cartas."
+			status_label.text = "Intercambios colocado. Selecciona otras dos cartas que no sean Intercambios."
 		elif has_exchange_card:
 			status_label.text = "Cartas seleccionadas para el intercambio: %d de 2." % (selected_cards.size() - 1)
 		elif _is_special_card(card):
