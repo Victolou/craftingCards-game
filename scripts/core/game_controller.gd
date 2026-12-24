@@ -10,6 +10,7 @@ var crafting_manager: CraftingManager
 var enchantment_manager: EnchantmentManager
 var gold_card_manager: GoldCardManager
 var exchange_card_manager: ExchangeCardManager
+var recycling_card_manager: RecyclingCardManager
 
 const ROUND_BONUS_X2: int = 20
 const VICTORY_SCORE_X2: int = 200
@@ -21,6 +22,7 @@ func _ready() -> void:
 	enchantment_manager = EnchantmentManager.new()
 	gold_card_manager = GoldCardManager.new()
 	exchange_card_manager = ExchangeCardManager.new()
+	recycling_card_manager = RecyclingCardManager.new()
 
 
 func initialize_game() -> bool:
@@ -38,6 +40,9 @@ func initialize_game() -> bool:
 
 	if exchange_card_manager == null:
 		exchange_card_manager = ExchangeCardManager.new()
+
+	if recycling_card_manager == null:
+		recycling_card_manager = RecyclingCardManager.new()
 
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
@@ -154,6 +159,20 @@ func use_exchange_card_for_player(player: PlayerState, selected_cards: Array[Car
 		exchange_card_manager = ExchangeCardManager.new()
 
 	return exchange_card_manager.use_exchange_card(game_state, player, selected_cards)
+
+
+func can_use_recycling_card_for_player(player: PlayerState, recycling_card: CardInstance) -> bool:
+	if recycling_card_manager == null:
+		recycling_card_manager = RecyclingCardManager.new()
+
+	return recycling_card_manager.can_use_recycling_card(game_state, player, recycling_card)
+
+
+func use_recycling_card_for_player(player: PlayerState, recycling_card: CardInstance) -> bool:
+	if recycling_card_manager == null:
+		recycling_card_manager = RecyclingCardManager.new()
+
+	return recycling_card_manager.use_recycling_card(game_state, player, recycling_card)
 
 
 func resolve_player_hand_after_action(player: PlayerState) -> bool:
