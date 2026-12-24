@@ -581,7 +581,7 @@ func _can_select_card(card: CardInstance) -> bool:
 			break
 
 	if has_exchange_card:
-		return not _is_special_card(card) and selected_cards.size() < 3
+		return card.definition != null and card.definition.card_type != CardDefinition.CardType.EXCHANGE and selected_cards.size() < 3
 
 	if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
 		for selected_card in selected_cards:
