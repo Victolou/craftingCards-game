@@ -1,9 +1,9 @@
 class_name GameCatalog
 extends RefCounted
 
-const EXPECTED_DECK_SIZE: int = 40
+const EXPECTED_DECK_SIZE: int = 41
 const GOLD_CARD_COUNT: int = 3
-const EXCHANGE_CARD_COUNT: int = 1
+const EXCHANGE_CARD_COUNT: int = 2
 
 const MATERIAL_ORE: StringName = &"ore"
 const MATERIAL_WOOD: StringName = &"wood"
