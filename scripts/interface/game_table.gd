@@ -581,9 +581,12 @@ func _can_select_card(card: CardInstance) -> bool:
 			break
 
 	if has_exchange_card:
-		return selected_cards.size() < 3
+		return not _is_special_card(card) and selected_cards.size() < 3
 
 	if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+		for selected_card in selected_cards:
+			if _is_special_card(selected_card):
+				return false
 		return selected_cards.size() < 3
 
 	if _is_special_card(selected_cards[0]):
@@ -679,6 +682,16 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 
 		if selecting_exchange and selected_cards.size() >= 3:
 			status_label.text = "Intercambios necesita dos espacios libres en el área de completar."
+			return
+
+		if selecting_exchange:
+			for selected_card in selected_cards:
+				if _is_special_card(selected_card):
+					status_label.text = "Intercambios solo puede combinarse con dos cartas normales."
+					return
+
+		if has_exchange_card and _is_special_card(card):
+			status_label.text = "Intercambios solo puede combinarse con dos cartas normales."
 			return
 
 		if not selecting_exchange and not has_exchange_card and not selected_cards.is_empty() and (_is_special_card(card) or _is_special_card(selected_cards[0])):
