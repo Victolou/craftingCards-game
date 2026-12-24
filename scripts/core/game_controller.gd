@@ -9,6 +9,7 @@ var deck_manager: DeckManager
 var crafting_manager: CraftingManager
 var enchantment_manager: EnchantmentManager
 var gold_card_manager: GoldCardManager
+var exchange_card_manager: ExchangeCardManager
 
 const ROUND_BONUS_X2: int = 20
 const VICTORY_SCORE_X2: int = 200
@@ -19,6 +20,7 @@ func _ready() -> void:
 	crafting_manager = CraftingManager.new()
 	enchantment_manager = EnchantmentManager.new()
 	gold_card_manager = GoldCardManager.new()
+	exchange_card_manager = ExchangeCardManager.new()
 
 
 func initialize_game() -> bool:
@@ -33,6 +35,9 @@ func initialize_game() -> bool:
 
 	if gold_card_manager == null:
 		gold_card_manager = GoldCardManager.new()
+
+	if exchange_card_manager == null:
+		exchange_card_manager = ExchangeCardManager.new()
 
 	var catalog_errors := GameCatalog.validate_catalog()
 	if not catalog_errors.is_empty():
@@ -142,6 +147,13 @@ func use_gold_card_for_player(player: PlayerState, gold_card: CardInstance) -> i
 		_evaluate_match_victory()
 	return cards_drawn
 
+
+
+func use_exchange_card_for_player(player: PlayerState, selected_cards: Array[CardInstance]) -> bool:
+	if exchange_card_manager == null:
+		exchange_card_manager = ExchangeCardManager.new()
+
+	return exchange_card_manager.use_exchange_card(game_state, player, selected_cards)
 
 
 func resolve_player_hand_after_action(player: PlayerState) -> bool:
