@@ -59,9 +59,6 @@ func use_exchange_card(game_state: GameState, player: PlayerState, selected_card
 				return false
 			exchange_card = card
 		else:
-			if card.definition.card_type != CardDefinition.CardType.MATERIAL:
-				last_error = "Intercambios solo puede combinarse con dos cartas de material."
-				return false
 			cards_to_exchange.append(card)
 
 	if exchange_card == null or cards_to_exchange.size() != 2:
