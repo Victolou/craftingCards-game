@@ -532,6 +532,23 @@ func _update_completion_area() -> void:
 	if selected_cards.is_empty():
 		return
 
+	var exchange_card: CardInstance
+	for card in selected_cards:
+		if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+			exchange_card = card
+			break
+
+	if exchange_card != null:
+		completion_slots[1].text = _get_card_display_text(exchange_card)
+		var side_cards: Array[CardInstance] = []
+		for card in selected_cards:
+			if card != exchange_card:
+				side_cards.append(card)
+		for side_index in range(side_cards.size()):
+			var slot_index: int = 0 if side_index == 0 else 2
+			completion_slots[slot_index].text = _get_card_display_text(side_cards[side_index])
+		return
+
 	if _is_special_card(selected_cards[0]):
 		completion_slots[1].text = _get_card_display_text(selected_cards[0])
 		return
@@ -547,7 +564,7 @@ func _is_special_card(card: CardInstance) -> bool:
 	if card == null or card.definition == null:
 		return false
 
-	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD
+	return card.definition.card_type == CardDefinition.CardType.ENCHANTMENT or card.definition.card_type == CardDefinition.CardType.GOLD or card.definition.card_type == CardDefinition.CardType.EXCHANGE
 
 
 func _can_select_card(card: CardInstance) -> bool:
@@ -556,6 +573,18 @@ func _can_select_card(card: CardInstance) -> bool:
 
 	if selected_cards.is_empty():
 		return true
+
+	var has_exchange_card: bool = false
+	for selected_card in selected_cards:
+		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+			has_exchange_card = true
+			break
+
+	if has_exchange_card:
+		return selected_cards.size() < 3
+
+	if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+		return selected_cards.size() < 3
 
 	if _is_special_card(selected_cards[0]):
 		return false
@@ -619,6 +648,9 @@ func _get_card_display_text(card: CardInstance) -> String:
 		CardDefinition.CardType.GOLD:
 			description += "\nPagar · -3 puntos y roba 2"
 
+		CardDefinition.CardType.EXCHANGE:
+			description += "\nIntercambia dos cartas tuyas por la primera y la última del rival"
+
 	return description
 
 
@@ -634,14 +666,23 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 		selected_cards.erase(card)
 		status_label.text = "Carta deseleccionada. Quedan %d cartas seleccionadas." % selected_cards.size()
 	else:
-		var selecting_special: bool = _is_special_card(card)
+		var selecting_exchange: bool = card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE
+		var has_exchange_card: bool = false
+		for selected_card in selected_cards:
+			if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+				has_exchange_card = true
+				break
 
-		if selecting_special and not selected_cards.is_empty():
-			status_label.text = "Retira primero las cartas del área de completar para colocar una carta especial."
+		if selecting_exchange and has_exchange_card:
+			status_label.text = "Solo puedes colocar una carta Intercambios."
 			return
 
-		if not selecting_special and not selected_cards.is_empty() and _is_special_card(selected_cards[0]):
-			status_label.text = "Retira primero la carta especial para colocar materiales."
+		if selecting_exchange and selected_cards.size() >= 3:
+			status_label.text = "Intercambios necesita dos espacios libres en el área de completar."
+			return
+
+		if not selecting_exchange and not has_exchange_card and not selected_cards.is_empty() and (_is_special_card(card) or _is_special_card(selected_cards[0])):
+			status_label.text = "Retira primero la carta especial para colocar otras cartas."
 			return
 
 		if selected_cards.size() >= 3:
@@ -649,7 +690,11 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 			return
 
 		selected_cards.append(card)
-		if selecting_special:
+		if selecting_exchange:
+			status_label.text = "Intercambios colocado. Selecciona otras dos cartas."
+		elif has_exchange_card:
+			status_label.text = "Cartas seleccionadas para el intercambio: %d de 2." % (selected_cards.size() - 1)
+		elif _is_special_card(card):
 			status_label.text = "Carta especial colocada en el espacio central."
 		else:
 			status_label.text = "Materiales seleccionados: %d de 3." % selected_cards.size()
@@ -666,6 +711,24 @@ func _on_complete_pressed() -> void:
 
 	if active_player == null or game_state.is_game_over:
 		return
+
+	if selected_cards.size() == 3:
+		var contains_exchange: bool = false
+		for selected_card in selected_cards:
+			if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+				contains_exchange = true
+				break
+
+		if contains_exchange:
+			if not game_controller.use_exchange_card_for_player(active_player, selected_cards):
+				status_label.text = game_controller.exchange_card_manager.last_error
+				_refresh_interface()
+				return
+
+			selected_cards.clear()
+			status_label.text = "%s ha utilizado Intercambios y ha cambiado dos cartas con el rival." % active_player.player_name
+			_refresh_interface()
+			return
 
 	if selected_cards.size() == 1:
 		var selected_card: CardInstance = selected_cards[0]
