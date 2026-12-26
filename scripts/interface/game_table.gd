@@ -299,7 +299,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 	recipe_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var recipe_background := StyleBoxTexture.new()
 	recipe_background.texture = _load_texture("res://assets/sprites/setting/recipe_background.png")
-	recipe_background.content_margin_left = 24.0
+	recipe_background.content_margin_left = 60.0
 	recipe_background.content_margin_top = 4.0
 	recipe_background.content_margin_right = 4.0
 	recipe_background.content_margin_bottom = 4.0
