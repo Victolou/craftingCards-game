@@ -233,12 +233,6 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	hand_column.add_theme_constant_override("separation", 8)
 	hand_panel.add_child(hand_column)
 
-	var hand_title := Label.new()
-	hand_title.text = "TU MANO"
-	hand_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hand_title.add_theme_font_size_override("font_size", 18)
-	hand_column.add_child(hand_title)
-
 	hand_grid = GridContainer.new()
 	hand_grid.columns = HAND_COLUMNS
 	hand_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
