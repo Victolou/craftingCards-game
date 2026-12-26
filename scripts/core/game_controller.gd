@@ -215,6 +215,7 @@ func _finish_round(round_winner: PlayerState) -> void:
 	game_state.crafted_objects.clear()
 	game_state.last_crafted_object = null
 	game_state.crafted_recipe_ids.clear()
+	game_state.enchanted_recipe_ids.clear()
 	game_state.is_draw = false
 	game_state.winner_player_id = -1
 

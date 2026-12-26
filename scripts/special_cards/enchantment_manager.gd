@@ -64,6 +64,8 @@ func enchant_last_crafted_object(game_state: GameState, player: PlayerState, enc
 
 	player.hand.erase(enchantment_card)
 	game_state.crafted_objects.erase(target_object)
+	if not game_state.enchanted_recipe_ids.has(target_object.recipe_id):
+		game_state.enchanted_recipe_ids.append(target_object.recipe_id)
 	player.add_points(ENCHANTMENT_POINTS_X2)
 
 

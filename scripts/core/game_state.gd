@@ -7,6 +7,7 @@ var discard_pile: Array[CardInstance] = []
 var crafted_objects: Array[CraftedObject] = []
 var last_crafted_object: CraftedObject
 var crafted_recipe_ids: Array[StringName] = []
+var enchanted_recipe_ids: Array[StringName] = []
 var active_player_index: int = 0
 var is_game_over: bool = false
 var is_draw: bool = false

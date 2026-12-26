@@ -17,11 +17,15 @@ var score_labels: Array[Label] = []
 
 var hand_grid: GridContainer
 var recipe_rows: Dictionary = {}
-var completion_slots: Array[Label] = []
+var completion_slots: Array[TextureRect] = []
 var completion_button: Button
 var draw_button: Button
 var discard_pile_button: Button
 var discard_button: Button
+var discard_image: TextureRect
+var texture_cache: Dictionary = {}
+var sound_player: AudioStreamPlayer
+var music_player: AudioStreamPlayer
 
 var selected_cards: Array[CardInstance] = []
 var has_drawn_this_turn: bool = false
@@ -31,6 +35,8 @@ var is_turn_timer_active: bool = false
 
 
 func _ready() -> void:
+	_configure_visual_resources()
+	_configure_audio_resources()
 	_build_interface()
 	_start_game()
 
@@ -51,6 +57,14 @@ func _process(delta: float) -> void:
 
 
 func _build_interface() -> void:
+	var background := TextureRect.new()
+	background.texture = _load_texture("res://assets/sprites/setting/main_background.png")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_SCALE
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 22)
@@ -144,6 +158,8 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
+	draw_button.text = ""
+	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"))
 
 	deck_label = Label.new()
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -159,7 +175,15 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_pile_button.custom_minimum_size = Vector2(112, 142)
 	discard_pile_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	discard_pile_button.pressed.connect(_on_pickup_discard_pressed)
+	discard_pile_button.clip_contents = true
 	discard_column.add_child(discard_pile_button)
+
+	discard_image = TextureRect.new()
+	discard_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	discard_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	discard_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	discard_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	discard_pile_button.add_child(discard_image)
 
 	discard_label = Label.new()
 	discard_label.text = "Sin cartas"
@@ -167,8 +191,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	discard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	discard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	discard_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	discard_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	discard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	discard_pile_button.add_child(discard_label)
 
@@ -193,14 +215,12 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	completion_column.add_child(slots_row)
 
 	for slot_index in range(3):
-		var slot := Label.new()
-		slot.text = "Carta %d" % (slot_index + 1)
-		slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		slot.custom_minimum_size = Vector2(105, 66)
+		var slot := TextureRect.new()
+		slot.custom_minimum_size = Vector2(105, 112)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slots_row.add_child(slot)
 		completion_slots.append(slot)
 
@@ -253,6 +273,9 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 func _create_recipe_panel(parent: VBoxContainer) -> void:
 	var recipe_panel := PanelContainer.new()
 	recipe_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var recipe_background := StyleBoxTexture.new()
+	recipe_background.texture = _load_texture("res://assets/sprites/setting/recipe_background.png")
+	recipe_panel.add_theme_stylebox_override("panel", recipe_background)
 	parent.add_child(recipe_panel)
 
 	var recipe_column := VBoxContainer.new()
@@ -270,10 +293,13 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_row.add_theme_constant_override("separation", 8)
 		recipe_column.add_child(recipe_row)
 
-		var marker := ColorRect.new()
-		marker.custom_minimum_size = Vector2(15, 15)
-		marker.color = RECIPE_COLOR_UNCRAFTED
-		recipe_row.add_child(marker)
+		var recipe_image := TextureRect.new()
+		recipe_image.custom_minimum_size = Vector2(76, 76)
+		recipe_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		recipe_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
+		recipe_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		recipe_row.add_child(recipe_image)
 
 		var recipe_label := Label.new()
 		recipe_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -282,7 +308,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_row.add_child(recipe_label)
 
 		recipe_rows[recipe.recipe_id] = {
-			"marker": marker,
+			"image": recipe_image,
 			"label": recipe_label
 		}
 
@@ -376,6 +402,8 @@ func _on_draw_phase_expired() -> void:
 		return
 
 	var drawn_card: CardInstance = game_controller.draw_card_for_player(active_player)
+	if drawn_card != null:
+		_play_sound("pickup_card")
 	has_drawn_this_turn = true
 	selected_cards.clear()
 
@@ -465,9 +493,13 @@ func _refresh_interface() -> void:
 	var last_card: CardInstance = game_state.get_last_discarded_card()
 	if last_card == null:
 		discard_label.text = "Sin cartas"
+		discard_image.texture = null
+		discard_pile_button.tooltip_text = "No hay cartas en el descarte."
 		discard_pile_button.disabled = true
 	else:
-		discard_label.text = _get_card_display_text(last_card)
+		discard_label.text = ""
+		discard_image.texture = _get_card_texture(last_card)
+		discard_pile_button.tooltip_text = _get_card_display_text(last_card)
 		discard_pile_button.disabled = has_drawn_this_turn or game_state.is_game_over or active_player.hand.size() >= PlayerState.MAX_HAND_SIZE
 
 	for child in hand_grid.get_children():
@@ -475,15 +507,22 @@ func _refresh_interface() -> void:
 
 	for slot_index in range(HAND_SLOT_COUNT):
 		var card_button := Button.new()
-		card_button.custom_minimum_size = Vector2(110, 82)
+		card_button.custom_minimum_size = Vector2(110, 142)
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card_button.clip_contents = true
 
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
-			card_button.text = _get_card_display_text(card)
+			card_button.tooltip_text = _get_card_display_text(card)
+			_add_button_image(card_button, _get_card_texture(card))
 
 			if selected_cards.has(card):
-				card_button.text = "✓ " + card_button.text
+				var selection_label := Label.new()
+				selection_label.text = "✓"
+				selection_label.add_theme_font_size_override("font_size", 24)
+				selection_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+				selection_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				card_button.add_child(selection_label)
 
 			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn or not _can_select_card(card)
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
@@ -527,7 +566,8 @@ func _refresh_interface() -> void:
 
 func _update_completion_area() -> void:
 	for slot_index in range(completion_slots.size()):
-		completion_slots[slot_index].text = "Carta %d" % (slot_index + 1)
+		completion_slots[slot_index].texture = null
+		completion_slots[slot_index].tooltip_text = "Espacio disponible"
 
 	if selected_cards.is_empty():
 		return
@@ -539,25 +579,29 @@ func _update_completion_area() -> void:
 			break
 
 	if exchange_card != null:
-		completion_slots[1].text = _get_card_display_text(exchange_card)
+		completion_slots[1].texture = _get_card_texture(exchange_card)
+		completion_slots[1].tooltip_text = _get_card_display_text(exchange_card)
 		var side_cards: Array[CardInstance] = []
 		for card in selected_cards:
 			if card != exchange_card:
 				side_cards.append(card)
 		for side_index in range(side_cards.size()):
 			var slot_index: int = 0 if side_index == 0 else 2
-			completion_slots[slot_index].text = _get_card_display_text(side_cards[side_index])
+			completion_slots[slot_index].texture = _get_card_texture(side_cards[side_index])
+			completion_slots[slot_index].tooltip_text = _get_card_display_text(side_cards[side_index])
 		return
 
 	if _is_special_card(selected_cards[0]):
-		completion_slots[1].text = _get_card_display_text(selected_cards[0])
+		completion_slots[1].texture = _get_card_texture(selected_cards[0])
+		completion_slots[1].tooltip_text = _get_card_display_text(selected_cards[0])
 		return
 
 	var slot_order: Array[int] = [1, 0, 2]
 
 	for card_index in range(selected_cards.size()):
 		var slot_index: int = slot_order[card_index]
-		completion_slots[slot_index].text = _get_card_display_text(selected_cards[card_index])
+		completion_slots[slot_index].texture = _get_card_texture(selected_cards[card_index])
+		completion_slots[slot_index].tooltip_text = _get_card_display_text(selected_cards[card_index])
 
 
 func _is_special_card(card: CardInstance) -> bool:
@@ -601,7 +645,7 @@ func _can_select_card(card: CardInstance) -> bool:
 func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
 	for recipe in GameCatalog.get_recipe_definitions():
 		var row: Dictionary = recipe_rows[recipe.recipe_id]
-		var marker: ColorRect = row["marker"]
+		var recipe_image: TextureRect = row["image"]
 		var recipe_label: Label = row["label"]
 		var crafted_object: CraftedObject
 
@@ -611,28 +655,21 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				break
 
 		if crafted_object != null:
-			if crafted_object.owner_player_id == active_player.player_id:
-				marker.color = RECIPE_COLOR_PLAYER
-			else:
-				marker.color = RECIPE_COLOR_OPPONENT
-
+			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "%s\\nFabricada" % recipe.display_name
 			continue
 
-		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
-			marker.color = RECIPE_COLOR_UNCRAFTED
-			for player in game_state.players:
-				if player.crafted_recipe_ids.has(recipe.recipe_id):
-					if player.player_id == active_player.player_id:
-						marker.color = RECIPE_COLOR_PLAYER
-					else:
-						marker.color = RECIPE_COLOR_OPPONENT
-					break
+		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
+			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "enchanted")
+			recipe_label.text = "%s\\nEncantada" % recipe.display_name
+			continue
 
+		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
+			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "%s\\nFabricada y retirada" % recipe.display_name
 			continue
 
-		marker.color = RECIPE_COLOR_UNCRAFTED
+		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = "%s\\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
 
 
@@ -741,6 +778,7 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
+			_play_sound("correct")
 			status_label.text = "%s ha utilizado Intercambios y ha cambiado dos cartas con el rival." % active_player.player_name
 			_refresh_interface()
 			return
@@ -754,6 +792,7 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
+			_play_sound("correct")
 			var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 			if round_finished:
 				has_drawn_this_turn = false
@@ -776,6 +815,7 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
+			_play_sound("pickup_card")
 			status_label.text = "%s ha utilizado una carta Pagar: pierde 3 puntos y roba %d carta(s)." % [active_player.player_name, cards_drawn]
 			_refresh_interface()
 			return
@@ -787,6 +827,7 @@ func _on_complete_pressed() -> void:
 				return
 
 			selected_cards.clear()
+			_play_sound("correct")
 			var round_finished_after_recycling: bool = game_controller.resolve_player_hand_after_action(active_player)
 			if round_finished_after_recycling:
 				has_drawn_this_turn = false
@@ -808,6 +849,7 @@ func _on_complete_pressed() -> void:
 		return
 
 	selected_cards.clear()
+	_play_sound("correct")
 	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 	if round_finished:
 		has_drawn_this_turn = false
@@ -836,6 +878,7 @@ func _on_draw_pressed() -> void:
 
 	var drawn_card: CardInstance = game_controller.draw_card_for_player(active_player)
 	if drawn_card == null:
+		_play_sound("incorrect")
 		status_label.text = "No se pudo robar: comprueba el mazo y el espacio disponible en la mano."
 		_refresh_interface()
 		return
@@ -865,6 +908,7 @@ func _on_pickup_discard_pressed() -> void:
 		return
 
 	has_drawn_this_turn = true
+	_play_sound("pickup_card")
 	selected_cards.clear()
 	status_label.text = "%s ha recogido la última carta descartada." % active_player.player_name
 	_refresh_interface()
@@ -892,6 +936,7 @@ func _on_discard_pressed() -> void:
 
 	var removed_card: CardInstance = game_controller.discard_card_from_player(active_player, hand_index)
 	if removed_card == null:
+		_play_sound("incorrect")
 		status_label.text = "No se pudo descartar la carta seleccionada."
 		_refresh_interface()
 		return
@@ -919,6 +964,117 @@ func _on_discard_pressed() -> void:
 			next_player.player_name
 		]
 	_refresh_interface()
+
+
+func _configure_visual_resources() -> void:
+	var game_theme := Theme.new()
+	game_theme.default_font = load("res://assets/fonts/UncialAntiqua-Regular.ttf") as Font
+	game_theme.default_font_size = 18
+	theme = game_theme
+
+
+func _configure_audio_resources() -> void:
+	sound_player = AudioStreamPlayer.new()
+	sound_player.name = "EfectosDeSonido"
+	add_child(sound_player)
+
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "Musica"
+	var music_stream := load("res://assets/Sonds/music/take-1-take-1.mp3") as AudioStreamMP3
+	if music_stream != null:
+		music_stream.loop = true
+		music_player.stream = music_stream
+		add_child(music_player)
+		music_player.play()
+
+
+func _play_sound(sound_name: String) -> void:
+	if sound_player == null:
+		return
+
+	var sound_path: String = "res://assets/Sonds/effects/%s.mp3" % sound_name
+	var sound_stream := load(sound_path) as AudioStream
+	if sound_stream == null:
+		return
+
+	sound_player.stream = sound_stream
+	sound_player.play()
+
+
+func _load_texture(path: String) -> Texture2D:
+	if texture_cache.has(path):
+		return texture_cache[path] as Texture2D
+
+	if not ResourceLoader.exists(path):
+		push_warning("No se encontró el recurso visual: %s" % path)
+		return null
+
+	var loaded_texture := load(path) as Texture2D
+	if loaded_texture == null:
+		push_warning("No se pudo cargar la textura: %s" % path)
+		return null
+
+	texture_cache[path] = loaded_texture
+	return loaded_texture
+
+
+func _add_button_image(target_button: Button, image_texture: Texture2D) -> void:
+	if image_texture == null:
+		target_button.text = "Imagen no disponible"
+		return
+
+	target_button.text = ""
+	var image := TextureRect.new()
+	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	image.offset_left = 4.0
+	image.offset_top = 4.0
+	image.offset_right = -4.0
+	image.offset_bottom = -4.0
+	image.texture = image_texture
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	target_button.add_child(image)
+
+
+func _get_card_texture(card: CardInstance) -> Texture2D:
+	if card == null or card.definition == null:
+		return null
+
+	var definition: CardDefinition = card.definition
+	var texture_path: String = ""
+
+	match definition.card_type:
+		CardDefinition.CardType.MATERIAL:
+			var material_textures: Dictionary = {
+				&"ore": "minerals",
+				&"wood": "wood",
+				&"cloth": "fabric",
+				&"magic_stone": "magical_stone",
+				&"rope": "rope",
+				&"hide": "leather"
+			}
+			var material_file: String = material_textures.get(definition.material_id, "")
+			if not material_file.is_empty():
+				texture_path = "res://assets/sprites/cards/materials/%s.png" % material_file
+		CardDefinition.CardType.ENCHANTMENT:
+			texture_path = "res://assets/sprites/cards/enchantments/%s.png" % String(definition.recipe_id)
+		CardDefinition.CardType.GOLD:
+			texture_path = "res://assets/sprites/cards/specials/to_pay.png"
+		CardDefinition.CardType.EXCHANGE:
+			texture_path = "res://assets/sprites/cards/specials/exchanges.png"
+		CardDefinition.CardType.RECYCLING:
+			texture_path = "res://assets/sprites/cards/specials/recycle.png"
+
+	if texture_path.is_empty():
+		return null
+
+	return _load_texture(texture_path)
+
+
+func _get_recipe_texture(recipe_id: StringName, visual_state: String) -> Texture2D:
+	var texture_path: String = "res://assets/sprites/crafts/%s/%s.png" % [visual_state, String(recipe_id)]
+	return _load_texture(texture_path)
 
 
 func _on_initialization_failed(errors: Array[String]) -> void:
