@@ -304,13 +304,9 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 	var recipe_column := VBoxContainer.new()
 	recipe_column.add_theme_constant_override("separation", 7)
+	recipe_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	recipe_panel.add_child(recipe_column)
 
-	var title := Label.new()
-	title.text = "RECETAS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 19)
-	recipe_column.add_child(title)
 
 	for recipe in GameCatalog.get_recipe_definitions():
 		var recipe_row := HBoxContainer.new()
@@ -319,11 +315,13 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 		var marker := ColorRect.new()
 		marker.custom_minimum_size = Vector2(15, 15)
+		marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		marker.color = RECIPE_COLOR_UNCRAFTED
 		recipe_row.add_child(marker)
 
 		var recipe_image := TextureRect.new()
 		recipe_image.custom_minimum_size = Vector2(76, 76)
+		recipe_image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		recipe_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		recipe_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
@@ -332,6 +330,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 		var recipe_text_column := VBoxContainer.new()
 		recipe_text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		recipe_text_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		recipe_text_column.add_theme_constant_override("separation", 3)
 		recipe_row.add_child(recipe_text_column)
 
