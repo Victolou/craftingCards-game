@@ -299,25 +299,24 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 	recipe_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var recipe_background := StyleBoxTexture.new()
 	recipe_background.texture = _load_texture("res://assets/sprites/setting/recipe_background.png")
+	recipe_background.content_margin_left = 4.0
+	recipe_background.content_margin_top = 4.0
+	recipe_background.content_margin_right = 4.0
+	recipe_background.content_margin_bottom = 4.0
 	recipe_panel.add_theme_stylebox_override("panel", recipe_background)
 	parent.add_child(recipe_panel)
 
-	var recipe_center := CenterContainer.new()
-	recipe_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	recipe_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	recipe_panel.add_child(recipe_center)
-
 	var recipe_column := VBoxContainer.new()
-	recipe_column.add_theme_constant_override("separation", 7)
+	recipe_column.add_theme_constant_override("separation", 5)
 	recipe_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	recipe_column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	recipe_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	recipe_center.add_child(recipe_column)
-
+	recipe_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	recipe_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	recipe_panel.add_child(recipe_column)
 
 	for recipe in GameCatalog.get_recipe_definitions():
 		var recipe_row := HBoxContainer.new()
-		recipe_row.add_theme_constant_override("separation", 8)
+		recipe_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		recipe_row.add_theme_constant_override("separation", 5)
 		recipe_column.add_child(recipe_row)
 
 		var recipe_visual := Control.new()
