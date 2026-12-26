@@ -545,7 +545,7 @@ func _refresh_interface() -> void:
 			if card_is_selected:
 				var selection_label := Label.new()
 				selection_label.text = "✓"
-				selection_label.add_theme_font_size_override("font_size", 26)
+				selection_label.add_theme_font_size_override("font_size", 36)
 				selection_label.add_theme_color_override("font_color", Color(0.2, 1.0, 0.25, 1.0))
 				selection_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
 				selection_label.add_theme_constant_override("outline_size", 4)
