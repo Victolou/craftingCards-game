@@ -81,10 +81,11 @@ func _build_interface() -> void:
 	header.alignment = BoxContainer.ALIGNMENT_CENTER
 	main_column.add_child(header)
 
-	var title := Label.new()
-	title.text = "CRAFTING CARDS"
-	title.add_theme_font_size_override("font_size", 24)
-	header.add_child(title)
+	timer_label = Label.new()
+	timer_label.text = "TIEMPO: —"
+	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	timer_label.add_theme_font_size_override("font_size", 24)
+	header.add_child(timer_label)
 
 	turn_label = Label.new()
 	turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -127,24 +128,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	top_row.custom_minimum_size = Vector2(0, 170)
 	top_row.add_theme_constant_override("separation", 10)
 	parent.add_child(top_row)
-
-	var timer_panel := PanelContainer.new()
-	timer_panel.custom_minimum_size = Vector2(88, 88)
-	top_row.add_child(timer_panel)
-
-	var timer_content := VBoxContainer.new()
-	timer_content.alignment = BoxContainer.ALIGNMENT_CENTER
-	timer_panel.add_child(timer_content)
-
-	var timer_title := Label.new()
-	timer_title.text = "TIEMPO"
-	timer_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_content.add_child(timer_title)
-
-	timer_label = Label.new()
-	timer_label.text = "—"
-	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	timer_content.add_child(timer_label)
 
 	var draw_column := VBoxContainer.new()
 	draw_column.custom_minimum_size = Vector2(116, 0)
@@ -448,10 +431,10 @@ func _update_timer_label() -> void:
 		return
 
 	if not is_turn_timer_active:
-		timer_label.text = "—"
+		timer_label.text = "TIEMPO: —"
 		return
 
-	timer_label.text = str(ceili(timer_remaining))
+	timer_label.text = "TIEMPO: %d s" % ceili(timer_remaining)
 
 
 func _on_draw_phase_expired() -> void:
