@@ -350,8 +350,8 @@ func _create_score_panel(parent: VBoxContainer) -> void:
 func _get_recipe_material_text(recipe: RecipeDefinition) -> String:
 	var material_names: Dictionary = {}
 
-	for material in GameCatalog.get_material_definitions():
-		material_names[material.material_id] = material.display_name
+	for material_definition in GameCatalog.get_material_definitions():
+		material_names[material_definition.material_id] = material_definition.display_name
 
 	var requirements := PackedStringArray()
 
@@ -585,7 +585,7 @@ func _update_completion_area() -> void:
 	if selected_cards.is_empty():
 		return
 
-	var exchange_card: CardInstance
+	var exchange_card: CardInstance = null
 	for card in selected_cards:
 		if card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
 			exchange_card = card
@@ -836,8 +836,8 @@ func _on_complete_pressed() -> void:
 
 			selected_cards.clear()
 			_play_sound("correct")
-			var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
-			if round_finished:
+			var round_finished_after_enchantment: bool = game_controller.resolve_player_hand_after_action(active_player)
+			if round_finished_after_enchantment:
 				has_drawn_this_turn = false
 				selected_cards.clear()
 				if game_state.is_game_over:
