@@ -570,7 +570,7 @@ func _refresh_interface() -> void:
 			card_button.disabled = true
 
 		hand_grid.add_child(card_button)
-		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
+ 		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
 			_pulse_hand_card(card_button)
 
 	_update_completion_area()
@@ -606,13 +606,22 @@ func _refresh_interface() -> void:
 
 
 func _pulse_hand_card(card_button: Button) -> void:
-	card_button.pivot_offset = card_button.custom_minimum_size / 2.0
+	var pulse_overlay := ColorRect.new()
+	pulse_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pulse_overlay.offset_left = 8.0
+	pulse_overlay.offset_top = 8.0
+	pulse_overlay.offset_right = -8.0
+	pulse_overlay.offset_bottom = -8.0
+	pulse_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+	pulse_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_button.add_child(pulse_overlay)
+
 	var pulse_tween := create_tween()
 	pulse_tween.set_loops()
 	pulse_tween.set_trans(Tween.TRANS_SINE)
 	pulse_tween.set_ease(Tween.EASE_IN_OUT)
-	pulse_tween.tween_property(card_button, "scale", Vector2(1.06, 1.06), 0.35)
-	pulse_tween.tween_property(card_button, "scale", Vector2.ONE, 0.35)
+	pulse_tween.tween_property(pulse_overlay, "color:a", 0.65, 0.5)
+	pulse_tween.tween_property(pulse_overlay, "color:a", 0.0, 0.5)
 
 
 func _update_completion_area() -> void:
