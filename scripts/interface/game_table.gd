@@ -108,7 +108,7 @@ func _build_interface() -> void:
 	_create_bottom_actions(play_area)
 
 	var sidebar := VBoxContainer.new()
-	sidebar.custom_minimum_size = Vector2(380, 0)
+	sidebar.custom_minimum_size = Vector2(420, 0)
 	sidebar.add_theme_constant_override("separation", 10)
 	board.add_child(sidebar)
 
@@ -338,7 +338,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		var recipe_title := Label.new()
 		recipe_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recipe_title.text = recipe.display_name
-		recipe_title.add_theme_font_size_override("font_size", 17)
+		recipe_title.add_theme_font_size_override("font_size", 20)
 		recipe_title.add_theme_color_override("font_color", Color(0.35, 0.10, 0.07, 1.0))
 		recipe_title.add_theme_color_override("font_outline_color", Color(0.94, 0.82, 0.62, 1.0))
 		recipe_title.add_theme_constant_override("outline_size", 1)
@@ -348,7 +348,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recipe_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		recipe_label.text = _get_recipe_material_text(recipe)
-		recipe_label.add_theme_font_size_override("font_size", 14)
+		recipe_label.add_theme_font_size_override("font_size", 16)
 		recipe_label.add_theme_color_override("font_color", Color(0.30, 0.12, 0.08, 1.0))
 		recipe_label.add_theme_color_override("font_outline_color", Color(0.94, 0.82, 0.62, 1.0))
 		recipe_label.add_theme_constant_override("outline_size", 1)
