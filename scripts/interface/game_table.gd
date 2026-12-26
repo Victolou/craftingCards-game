@@ -620,7 +620,7 @@ func _pulse_hand_card(card_button: Button) -> void:
 	pulse_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_button.add_child(pulse_overlay)
 
-	var pulse_tween := create_tween()
+	var pulse_tween := card_button.create_tween()
 	pulse_tween.set_loops()
 	pulse_tween.set_trans(Tween.TRANS_SINE)
 	pulse_tween.set_ease(Tween.EASE_IN_OUT)
