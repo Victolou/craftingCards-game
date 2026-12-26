@@ -545,8 +545,17 @@ func _refresh_interface() -> void:
 			if card_is_selected:
 				var selection_label := Label.new()
 				selection_label.text = "✓"
-				selection_label.add_theme_font_size_override("font_size", 24)
-				selection_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+				selection_label.add_theme_font_size_override("font_size", 26)
+				selection_label.add_theme_color_override("font_color", Color(0.2, 1.0, 0.25, 1.0))
+				selection_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+				selection_label.add_theme_constant_override("outline_size", 4)
+				selection_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+				selection_label.offset_left = -38.0
+				selection_label.offset_top = 6.0
+				selection_label.offset_right = -8.0
+				selection_label.offset_bottom = 38.0
+				selection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				selection_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(selection_label)
 
