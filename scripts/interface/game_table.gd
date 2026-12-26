@@ -521,7 +521,7 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card))
+			_add_button_image(card_button, _get_card_texture(card), 8.0, false)
 
 			if selected_cards.has(card):
 				var selection_label := Label.new()
@@ -1045,7 +1045,7 @@ func _load_texture(path: String) -> Texture2D:
 	return loaded_texture
 
 
-func _add_button_image(target_button: Button, image_texture: Texture2D) -> void:
+func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true) -> void:
 	if image_texture == null:
 		target_button.text = "Imagen no disponible"
 		return
@@ -1053,9 +1053,16 @@ func _add_button_image(target_button: Button, image_texture: Texture2D) -> void:
 	target_button.text = ""
 	var image := TextureRect.new()
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	image.offset_left = inset
+	image.offset_top = inset
+	image.offset_right = -inset
+	image.offset_bottom = -inset
 	image.texture = image_texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if fill_slot:
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	else:
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_button.add_child(image)
 
