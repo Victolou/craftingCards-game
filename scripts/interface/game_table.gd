@@ -327,17 +327,19 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 		var marker := ColorRect.new()
 		marker.custom_minimum_size = Vector2(15, 15)
-		marker.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		marker.position = Vector2(-15, 0)
 		marker.color = RECIPE_COLOR_UNCRAFTED
 		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		recipe_visual.add_child(marker)
 
 		var recipe_text_column := VBoxContainer.new()
 		recipe_text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recipe_text_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		recipe_text_column.add_theme_constant_override("separation", 3)
 		recipe_row.add_child(recipe_text_column)
+
+		var recipe_title_row := HBoxContainer.new()
+		recipe_title_row.add_theme_constant_override("separation", 7)
+		recipe_text_column.add_child(recipe_title_row)
+		recipe_title_row.add_child(marker)
 
 		var recipe_title := Label.new()
 		recipe_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -346,7 +348,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_title.add_theme_color_override("font_color", Color(0.35, 0.10, 0.07, 1.0))
 		recipe_title.add_theme_color_override("font_outline_color", Color(0.94, 0.82, 0.62, 1.0))
 		recipe_title.add_theme_constant_override("outline_size", 1)
-		recipe_text_column.add_child(recipe_title)
+		recipe_title_row.add_child(recipe_title)
 
 		var recipe_label := Label.new()
 		recipe_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
