@@ -153,17 +153,19 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	top_row.add_child(draw_column)
 
 	draw_button = Button.new()
-	draw_button.text = "Mazo"
+	draw_button.text = ""
 	draw_button.custom_minimum_size = Vector2(112, 142)
 	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
-	draw_button.text = ""
 	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
 
 	deck_label = Label.new()
+	deck_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	draw_column.add_child(deck_label)
+	deck_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	deck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	draw_button.add_child(deck_label)
 
 	var discard_column := VBoxContainer.new()
 	discard_column.custom_minimum_size = Vector2(116, 0)
@@ -494,7 +496,7 @@ func _refresh_interface() -> void:
 	else:
 		turn_label.text = "Ronda %d · Turno de: %s" % [game_state.round_number, active_player.player_name]
 
-	deck_label.text = "Mazo: %d cartas" % game_state.deck.size()
+	deck_label.text = "%d" % game_state.deck.size()
 
 	var last_card: CardInstance = game_state.get_last_discarded_card()
 	if last_card == null:
