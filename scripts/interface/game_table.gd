@@ -293,6 +293,11 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_row.add_theme_constant_override("separation", 8)
 		recipe_column.add_child(recipe_row)
 
+		var marker := ColorRect.new()
+		marker.custom_minimum_size = Vector2(15, 15)
+		marker.color = RECIPE_COLOR_UNCRAFTED
+		recipe_row.add_child(marker)
+
 		var recipe_image := TextureRect.new()
 		recipe_image.custom_minimum_size = Vector2(76, 76)
 		recipe_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -308,6 +313,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_row.add_child(recipe_label)
 
 		recipe_rows[recipe.recipe_id] = {
+			"marker": marker,
 			"image": recipe_image,
 			"label": recipe_label
 		}
@@ -645,6 +651,7 @@ func _can_select_card(card: CardInstance) -> bool:
 func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
 	for recipe in GameCatalog.get_recipe_definitions():
 		var row: Dictionary = recipe_rows[recipe.recipe_id]
+		var marker: ColorRect = row["marker"]
 		var recipe_image: TextureRect = row["image"]
 		var recipe_label: Label = row["label"]
 		var crafted_object: CraftedObject
@@ -655,20 +662,39 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				break
 
 		if crafted_object != null:
+			if crafted_object.owner_player_id == active_player.player_id:
+				marker.color = RECIPE_COLOR_PLAYER
+			else:
+				marker.color = RECIPE_COLOR_OPPONENT
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "%s\\nFabricada" % recipe.display_name
 			continue
 
 		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
+			for player in game_state.players:
+				if player.crafted_recipe_ids.has(recipe.recipe_id):
+					if player.player_id == active_player.player_id:
+						marker.color = RECIPE_COLOR_PLAYER
+					else:
+						marker.color = RECIPE_COLOR_OPPONENT
+					break
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "enchanted")
 			recipe_label.text = "%s\\nEncantada" % recipe.display_name
 			continue
 
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
+			for player in game_state.players:
+				if player.crafted_recipe_ids.has(recipe.recipe_id):
+					if player.player_id == active_player.player_id:
+						marker.color = RECIPE_COLOR_PLAYER
+					else:
+						marker.color = RECIPE_COLOR_OPPONENT
+					break
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "%s\\nFabricada y retirada" % recipe.display_name
 			continue
 
+		marker.color = RECIPE_COLOR_UNCRAFTED
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = "%s\\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
 
