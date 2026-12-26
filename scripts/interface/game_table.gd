@@ -163,7 +163,11 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	deck_label = Label.new()
 	deck_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	deck_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	deck_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	deck_label.add_theme_font_size_override("font_size", 26)
+	deck_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+	deck_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04, 1.0))
+	deck_label.add_theme_constant_override("outline_size", 6)
 	deck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	draw_button.add_child(deck_label)
 
