@@ -531,7 +531,7 @@ func _refresh_interface() -> void:
 
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
-			if not card_can_be_selected and not card_is_selected:
+			if not has_drawn_this_turn or (not card_can_be_selected and not card_is_selected):
 				var disabled_overlay := ColorRect.new()
 				disabled_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				disabled_overlay.offset_left = 8.0
