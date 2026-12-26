@@ -701,6 +701,13 @@ func _can_select_card(card: CardInstance) -> bool:
 	return selected_cards.size() < 3
 
 
+func _set_recipe_marker_color(marker: Panel, color: Color) -> void:
+	var marker_style := StyleBoxFlat.new()
+	marker_style.bg_color = color
+	marker_style.set_corner_radius_all(8)
+	marker.add_theme_stylebox_override("panel", marker_style)
+
+
 func _update_recipe_status(game_state: GameState, active_player: PlayerState) -> void:
 	for recipe in GameCatalog.get_recipe_definitions():
 		var row: Dictionary = recipe_rows[recipe.recipe_id]
@@ -716,13 +723,10 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 
 		if crafted_object != null:
 			if crafted_object.owner_player_id == active_player.player_id:
-var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_PLAYER
-				marker.add_theme_stylebox_override("panel", marker_style)
+				_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
 			else:
-var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_OPPONENT
-				marker.add_theme_stylebox_override("panel", marker_style)
+				_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
+
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "Fabricada"
 			continue
@@ -731,14 +735,11 @@ var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() 
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					if player.player_id == active_player.player_id:
-		var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_PLAYER
-				marker.add_theme_stylebox_override("panel", marker_style)
+						_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
 					else:
-		var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_OPPONENT
-				marker.add_theme_stylebox_override("panel", marker_style)
+						_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
 					break
+
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "enchanted")
 			recipe_label.text = "Encantada"
 			continue
@@ -747,21 +748,16 @@ var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() 
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					if player.player_id == active_player.player_id:
-		var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_PLAYER
-				marker.add_theme_stylebox_override("panel", marker_style)
+						_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
 					else:
-		var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-				marker_style.bg_color = RECIPE_COLOR_OPPONENT
-				marker.add_theme_stylebox_override("panel", marker_style)
+						_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
 					break
+
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "Fabricada y retirada"
 			continue
 
-var marker_style: StyleBoxFlat = marker.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		marker_style.bg_color = RECIPE_COLOR_UNCRAFTED
-		marker.add_theme_stylebox_override("panel", marker_style)
+		_set_recipe_marker_color(marker, RECIPE_COLOR_UNCRAFTED)
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = _get_recipe_material_text(recipe)
 
