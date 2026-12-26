@@ -302,10 +302,17 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 	recipe_panel.add_theme_stylebox_override("panel", recipe_background)
 	parent.add_child(recipe_panel)
 
+	var recipe_center := CenterContainer.new()
+	recipe_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	recipe_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	recipe_panel.add_child(recipe_center)
+
 	var recipe_column := VBoxContainer.new()
 	recipe_column.add_theme_constant_override("separation", 7)
 	recipe_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	recipe_panel.add_child(recipe_column)
+	recipe_column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	recipe_column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	recipe_center.add_child(recipe_column)
 
 
 	for recipe in GameCatalog.get_recipe_definitions():
@@ -327,6 +334,8 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 		var marker := Panel.new()
 		marker.custom_minimum_size = Vector2(15, 15)
+		marker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var marker_style := StyleBoxFlat.new()
 		marker_style.bg_color = RECIPE_COLOR_UNCRAFTED
 		marker_style.set_corner_radius_all(8)
