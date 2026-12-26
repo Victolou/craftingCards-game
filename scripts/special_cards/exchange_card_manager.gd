@@ -45,7 +45,7 @@ func use_exchange_card(game_state: GameState, player: PlayerState, selected_card
 		last_error = "El rival necesita tener al menos dos cartas para realizar el intercambio."
 		return false
 
-	var exchange_card: CardInstance
+	var exchange_card: CardInstance = null
 	var cards_to_exchange: Array[CardInstance] = []
 
 	for card in selected_cards:
