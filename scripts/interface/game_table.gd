@@ -1086,6 +1086,7 @@ func _configure_audio_resources() -> void:
 
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "Musica"
+	music_player.volume_db = -12.0
 	var music_stream := load("res://assets/Sonds/music/adrihuwu-adrihuwu-mining-and-crafting-209104.mp3") as AudioStreamMP3
 	if music_stream != null:
 		music_stream.loop = true
