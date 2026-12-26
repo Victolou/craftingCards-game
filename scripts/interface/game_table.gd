@@ -313,20 +313,25 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_row.add_theme_constant_override("separation", 8)
 		recipe_column.add_child(recipe_row)
 
-		var marker := ColorRect.new()
-		marker.custom_minimum_size = Vector2(15, 15)
-		marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		marker.color = RECIPE_COLOR_UNCRAFTED
-		recipe_row.add_child(marker)
+		var recipe_visual := Control.new()
+		recipe_visual.custom_minimum_size = Vector2(76, 76)
+		recipe_row.add_child(recipe_visual)
 
 		var recipe_image := TextureRect.new()
-		recipe_image.custom_minimum_size = Vector2(76, 76)
-		recipe_image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		recipe_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		recipe_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		recipe_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		recipe_row.add_child(recipe_image)
+		recipe_visual.add_child(recipe_image)
+
+		var marker := ColorRect.new()
+		marker.custom_minimum_size = Vector2(15, 15)
+		marker.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		marker.position = Vector2(-15, 0)
+		marker.color = RECIPE_COLOR_UNCRAFTED
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		recipe_visual.add_child(marker)
 
 		var recipe_text_column := VBoxContainer.new()
 		recipe_text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
