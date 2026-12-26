@@ -529,7 +529,20 @@ func _refresh_interface() -> void:
 			card_button.tooltip_text = _get_card_display_text(card)
 			_add_button_image(card_button, _get_card_texture(card), 8.0, false)
 
-			if selected_cards.has(card):
+			var card_is_selected: bool = selected_cards.has(card)
+			var card_can_be_selected: bool = _can_select_card(card)
+			if not card_can_be_selected and not card_is_selected:
+				var disabled_overlay := ColorRect.new()
+				disabled_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				disabled_overlay.offset_left = 8.0
+				disabled_overlay.offset_top = 8.0
+				disabled_overlay.offset_right = -8.0
+				disabled_overlay.offset_bottom = -8.0
+				disabled_overlay.color = Color(0.0, 0.0, 0.0, 0.58)
+				disabled_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				card_button.add_child(disabled_overlay)
+
+			if card_is_selected:
 				var selection_label := Label.new()
 				selection_label.text = "✓"
 				selection_label.add_theme_font_size_override("font_size", 24)
@@ -537,7 +550,7 @@ func _refresh_interface() -> void:
 				selection_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(selection_label)
 
-			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn or not _can_select_card(card)
+			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
 		else:
 			card_button.text = "Vacío"
