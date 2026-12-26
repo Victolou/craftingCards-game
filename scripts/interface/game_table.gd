@@ -1048,13 +1048,18 @@ func _load_texture(path: String) -> Texture2D:
 	if texture_cache.has(path):
 		return texture_cache[path] as Texture2D
 
-	if not ResourceLoader.exists(path):
-		push_warning("No se encontró el recurso visual: %s" % path)
+	if not FileAccess.file_exists(path):
+		push_warning("No se encontró el archivo visual: %s" % path)
 		return null
 
-	var loaded_texture := load(path) as Texture2D
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		push_warning("No se pudo leer la imagen: %s" % path)
+		return null
+
+	var loaded_texture := ImageTexture.create_from_image(image)
 	if loaded_texture == null:
-		push_warning("No se pudo cargar la textura: %s" % path)
+		push_warning("No se pudo crear la textura: %s" % path)
 		return null
 
 	texture_cache[path] = loaded_texture
