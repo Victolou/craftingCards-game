@@ -399,6 +399,10 @@ func _update_timer_label() -> void:
 		return
 
 	timer_label.text = "TIEMPO: %d s" % ceili(timer_remaining)
+	if timer_remaining <= 5.0:
+		timer_label.add_theme_color_override("font_color", Color(1.0, 0.1, 0.1, 1.0))
+	else:
+		timer_label.remove_theme_color_override("font_color")
 
 
 func _on_draw_phase_expired() -> void:
@@ -566,6 +570,8 @@ func _refresh_interface() -> void:
 			card_button.disabled = true
 
 		hand_grid.add_child(card_button)
+		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
+			_pulse_hand_card(card_button)
 
 	_update_completion_area()
 	_update_recipe_status(game_state, active_player)
@@ -597,6 +603,16 @@ func _refresh_interface() -> void:
 					else:
 						status_label.text = "La partida ha terminado. %s gana con %s puntos." % [player.player_name, str(player.get_score_points())]
 					break
+
+
+func _pulse_hand_card(card_button: Button) -> void:
+	card_button.pivot_offset = card_button.custom_minimum_size / 2.0
+	var pulse_tween := create_tween()
+	pulse_tween.set_loops()
+	pulse_tween.set_trans(Tween.TRANS_SINE)
+	pulse_tween.set_ease(Tween.EASE_IN_OUT)
+	pulse_tween.tween_property(card_button, "scale", Vector2(1.06, 1.06), 0.35)
+	pulse_tween.tween_property(card_button, "scale", Vector2.ONE, 0.35)
 
 
 func _update_completion_area() -> void:
