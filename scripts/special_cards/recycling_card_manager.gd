@@ -50,10 +50,6 @@ func use_recycling_card(game_state: GameState, player: PlayerState, recycling_ca
 		last_error = "No hay ninguna pieza crafteada que se pueda descomponer."
 		return false
 
-	if not player.has_hand_space(2):
-		last_error = "Necesitas al menos dos espacios libres en tu mano para recuperar los tres materiales."
-		return false
-
 	var recipe: RecipeDefinition = _get_recipe(target_object.recipe_id)
 	if recipe == null:
 		last_error = "No se ha encontrado la receta de la última pieza crafteada."
@@ -74,6 +70,11 @@ func use_recycling_card(game_state: GameState, player: PlayerState, recycling_ca
 		last_error = "No se han podido recuperar los materiales de la pieza."
 		return false
 
+	var resulting_hand_size: int = player.hand.size() - 1 + recovered_cards.size()
+	if resulting_hand_size > PlayerState.MAX_HAND_SIZE:
+		last_error = "Necesitas espacio en tu mano para recuperar los tres materiales."
+		return false
+
 	player.hand.erase(recycling_card)
 	owner.score_x2 -= target_object.points_x2
 	owner.crafted_recipe_ids.erase(target_object.recipe_id)
@@ -90,6 +91,9 @@ func use_recycling_card(game_state: GameState, player: PlayerState, recycling_ca
 func _get_last_crafted_object(game_state: GameState) -> CraftedObject:
 	if game_state == null or game_state.crafted_objects.is_empty():
 		return null
+
+	if game_state.last_crafted_object != null and game_state.crafted_objects.has(game_state.last_crafted_object):
+		return game_state.last_crafted_object
 
 	return game_state.crafted_objects.back()
 
