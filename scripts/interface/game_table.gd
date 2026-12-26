@@ -810,28 +810,34 @@ func _on_hand_card_pressed(card: CardInstance) -> void:
 				break
 
 		if selecting_exchange and has_exchange_card:
+			_play_sound("incorrect")
 			status_label.text = "Solo puedes colocar una carta Intercambios."
 			return
 
 		if selecting_exchange and selected_cards.size() >= 3:
+			_play_sound("incorrect")
 			status_label.text = "Intercambios necesita dos espacios libres en el área de completar."
 			return
 
 		if selecting_exchange:
 			for selected_card in selected_cards:
 				if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+					_play_sound("incorrect")
 					status_label.text = "Intercambios no puede combinarse con otra carta Intercambios."
 					return
 
 		if has_exchange_card and card.definition != null and card.definition.card_type == CardDefinition.CardType.EXCHANGE:
+			_play_sound("incorrect")
 			status_label.text = "Intercambios no puede combinarse con otra carta Intercambios."
 			return
 
 		if not selecting_exchange and not has_exchange_card and not selected_cards.is_empty() and (_is_special_card(card) or _is_special_card(selected_cards[0])):
+			_play_sound("incorrect")
 			status_label.text = "Retira primero la carta especial para colocar otras cartas."
 			return
 
 		if selected_cards.size() >= 3:
+			_play_sound("incorrect")
 			status_label.text = "El área de completar admite tres materiales."
 			return
 
@@ -867,6 +873,7 @@ func _on_complete_pressed() -> void:
 
 		if contains_exchange:
 			if not game_controller.use_exchange_card_for_player(active_player, selected_cards):
+				_play_sound("incorrect")
 				status_label.text = game_controller.exchange_card_manager.last_error
 				_refresh_interface()
 				return
@@ -881,6 +888,7 @@ func _on_complete_pressed() -> void:
 		var selected_card: CardInstance = selected_cards[0]
 		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.ENCHANTMENT:
 			if not game_controller.enchant_last_object_for_player(active_player, selected_card):
+				_play_sound("incorrect")
 				status_label.text = game_controller.enchantment_manager.last_error
 				_refresh_interface()
 				return
@@ -904,6 +912,7 @@ func _on_complete_pressed() -> void:
 		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.GOLD:
 			var cards_drawn: int = game_controller.use_gold_card_for_player(active_player, selected_card)
 			if cards_drawn < 0:
+				_play_sound("incorrect")
 				status_label.text = game_controller.gold_card_manager.last_error
 				_refresh_interface()
 				return
@@ -916,6 +925,7 @@ func _on_complete_pressed() -> void:
 
 		if selected_card.definition != null and selected_card.definition.card_type == CardDefinition.CardType.RECYCLING:
 			if not game_controller.use_recycling_card_for_player(active_player, selected_card):
+				_play_sound("incorrect")
 				status_label.text = game_controller.recycling_card_manager.last_error
 				_refresh_interface()
 				return
@@ -938,6 +948,7 @@ func _on_complete_pressed() -> void:
 
 	var crafted_object: CraftedObject = game_controller.craft_selected_cards_for_player(active_player, selected_cards)
 	if crafted_object == null:
+		_play_sound("incorrect")
 		status_label.text = game_controller.crafting_manager.last_error
 		_refresh_interface()
 		return
