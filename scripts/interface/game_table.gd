@@ -2,7 +2,7 @@ extends Control
 
 const HAND_SLOT_COUNT: int = 10
 const HAND_COLUMNS: int = 5
-const INITIAL_TURN_TIME: float = 30.0
+const INITIAL_TURN_TIME: float = 60.0
 const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
 const RECIPE_COLOR_PLAYER: Color = Color(0.25, 0.75, 0.38, 1.0)
 const RECIPE_COLOR_OPPONENT: Color = Color(0.85, 0.25, 0.28, 1.0)
@@ -48,7 +48,7 @@ func _process(delta: float) -> void:
 	timer_remaining = maxf(0.0, timer_remaining - delta)
 	_update_timer_label()
 
-	if previous_time > 15.0 and timer_remaining <= 15.0 and not has_drawn_this_turn:
+	if previous_time > 30.0 and timer_remaining <= 30.0 and not has_drawn_this_turn:
 		_on_draw_phase_expired()
 
 	if timer_remaining <= 0.0:
@@ -421,9 +421,9 @@ func _on_draw_phase_expired() -> void:
 	selected_cards.clear()
 
 	if drawn_card == null:
-		status_label.text = "Han pasado 15 segundos. No se pudo robar una carta; continúa el tiempo para terminar el turno."
+		status_label.text = "Han pasado 30 segundos. No se pudo robar una carta; continúa el tiempo para terminar el turno."
 	else:
-		status_label.text = "Han pasado 15 segundos. %s ha robado una carta automáticamente." % active_player.player_name
+		status_label.text = "Han pasado 30 segundos. %s ha robado una carta automáticamente." % active_player.player_name
 
 	_refresh_interface()
 
@@ -464,9 +464,9 @@ func _on_turn_timer_expired() -> void:
 		else:
 			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [player_name, game_state.round_number]
 	elif removed_card != null:
-		status_label.text = "Se agotaron los 30 segundos. %s ha descartado automáticamente su última carta: %s." % [player_name, removed_card.definition.display_name]
+		status_label.text = "Se agotaron los 60 segundos. %s ha descartado automáticamente su última carta: %s." % [player_name, removed_card.definition.display_name]
 	else:
-		status_label.text = "Se agotaron los 30 segundos. No había cartas que descartar para %s." % player_name
+		status_label.text = "Se agotaron los 60 segundos. No había cartas que descartar para %s." % player_name
 
 	_start_initial_turn_timer()
 	_refresh_interface()
