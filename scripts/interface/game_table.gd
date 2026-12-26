@@ -108,7 +108,7 @@ func _build_interface() -> void:
 	_create_bottom_actions(play_area)
 
 	var sidebar := VBoxContainer.new()
-	sidebar.custom_minimum_size = Vector2(300, 0)
+	sidebar.custom_minimum_size = Vector2(380, 0)
 	sidebar.add_theme_constant_override("separation", 10)
 	board.add_child(sidebar)
 
