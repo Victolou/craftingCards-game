@@ -11,7 +11,6 @@ var game_controller: GameController
 var status_label: Label
 var turn_label: Label
 var timer_label: Label
-var deck_label: Label
 var discard_label: Label
 var score_labels: Array[Label] = []
 
@@ -508,7 +507,6 @@ func _refresh_interface() -> void:
 	else:
 		turn_label.text = "Ronda %d · Turno de: %s" % [game_state.round_number, active_player.player_name]
 
-	deck_label.text = "%d" % game_state.deck.size()
 
 	var last_card: CardInstance = game_state.get_last_discarded_card()
 	if last_card == null:
