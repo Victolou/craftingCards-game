@@ -570,7 +570,7 @@ func _refresh_interface() -> void:
 			card_button.disabled = true
 
 		hand_grid.add_child(card_button)
- 		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
+		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
 			_pulse_hand_card(card_button)
 
 	_update_completion_area()
