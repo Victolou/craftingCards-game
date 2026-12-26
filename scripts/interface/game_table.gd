@@ -160,16 +160,34 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_column.add_child(draw_button)
 	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
 
+	var deck_count_badge := Panel.new()
+	deck_count_badge.set_anchors_preset(Control.PRESET_CENTER)
+	deck_count_badge.offset_left = -30
+	deck_count_badge.offset_top = -25
+	deck_count_badge.offset_right = 30
+	deck_count_badge.offset_bottom = 25
+	var deck_badge_style := StyleBoxFlat.new()
+	deck_badge_style.bg_color = Color(0.02, 0.015, 0.01, 0.94)
+	deck_badge_style.border_color = Color(1.0, 0.82, 0.25, 1.0)
+	deck_badge_style.set_border_width_all(3)
+	deck_badge_style.set_corner_radius_all(8)
+	deck_count_badge.add_theme_stylebox_override("panel", deck_badge_style)
+	deck_count_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	draw_button.add_child(deck_count_badge)
+
 	deck_label = Label.new()
 	deck_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	deck_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	deck_label.add_theme_font_size_override("font_size", 26)
-	deck_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-	deck_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04, 1.0))
-	deck_label.add_theme_constant_override("outline_size", 6)
+	deck_label.add_theme_font_size_override("font_size", 30)
+	deck_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.48, 1.0))
+	deck_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	deck_label.add_theme_constant_override("outline_size", 8)
+	deck_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 1.0))
+	deck_label.add_theme_constant_override("shadow_offset_x", 2)
+	deck_label.add_theme_constant_override("shadow_offset_y", 2)
 	deck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	draw_button.add_child(deck_label)
+	deck_count_badge.add_child(deck_label)
 
 	var discard_column := VBoxContainer.new()
 	discard_column.custom_minimum_size = Vector2(116, 0)
