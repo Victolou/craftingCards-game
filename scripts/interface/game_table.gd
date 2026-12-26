@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 
 func _build_interface() -> void:
 	var background := TextureRect.new()
-	background.texture = _load_texture("res://assets/sprites/setting/main_background.png")
+	background.texture = _load_texture("res://assets/sprites/setting/main_background.webp")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_SCALE
@@ -1048,18 +1048,13 @@ func _load_texture(path: String) -> Texture2D:
 	if texture_cache.has(path):
 		return texture_cache[path] as Texture2D
 
-	if not FileAccess.file_exists(path):
-		push_warning("No se encontró el archivo visual: %s" % path)
+	if not ResourceLoader.exists(path):
+		push_warning("No se encontró el recurso visual: %s" % path)
 		return null
 
-	var image := Image.load_from_file(path)
-	if image == null or image.is_empty():
-		push_warning("No se pudo leer la imagen: %s" % path)
-		return null
-
-	var loaded_texture := ImageTexture.create_from_image(image)
+	var loaded_texture := load(path) as Texture2D
 	if loaded_texture == null:
-		push_warning("No se pudo crear la textura: %s" % path)
+		push_warning("No se pudo cargar la textura: %s" % path)
 		return null
 
 	texture_cache[path] = loaded_texture
