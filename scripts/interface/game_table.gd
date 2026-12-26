@@ -949,6 +949,7 @@ func _on_draw_pressed() -> void:
 		return
 
 	has_drawn_this_turn = true
+	_play_sound("pickup_card")
 	selected_cards.clear()
 	status_label.text = "%s ha robado una carta." % active_player.player_name
 	_refresh_interface()
