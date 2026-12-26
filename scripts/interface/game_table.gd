@@ -515,6 +515,7 @@ func _refresh_interface() -> void:
 		var card_button := Button.new()
 		card_button.custom_minimum_size = Vector2(110, 142)
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card_button.clip_contents = true
 
 		if slot_index < active_player.hand.size():
@@ -1052,13 +1053,9 @@ func _add_button_image(target_button: Button, image_texture: Texture2D) -> void:
 	target_button.text = ""
 	var image := TextureRect.new()
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	image.offset_left = 4.0
-	image.offset_top = 4.0
-	image.offset_right = -4.0
-	image.offset_bottom = -4.0
 	image.texture = image_texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.stretch_mode = TextureRect.STRETCH_SCALE
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_button.add_child(image)
 
