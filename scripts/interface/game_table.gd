@@ -330,15 +330,34 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		recipe_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		recipe_row.add_child(recipe_image)
 
+		var recipe_text_column := VBoxContainer.new()
+		recipe_text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		recipe_text_column.add_theme_constant_override("separation", 3)
+		recipe_row.add_child(recipe_text_column)
+
+		var recipe_title := Label.new()
+		recipe_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		recipe_title.text = recipe.display_name
+		recipe_title.add_theme_font_size_override("font_size", 17)
+		recipe_title.add_theme_color_override("font_color", Color(0.35, 0.10, 0.07, 1.0))
+		recipe_title.add_theme_color_override("font_outline_color", Color(0.94, 0.82, 0.62, 1.0))
+		recipe_title.add_theme_constant_override("outline_size", 1)
+		recipe_text_column.add_child(recipe_title)
+
 		var recipe_label := Label.new()
 		recipe_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recipe_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		recipe_label.text = "%s\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
-		recipe_row.add_child(recipe_label)
+		recipe_label.text = _get_recipe_material_text(recipe)
+		recipe_label.add_theme_font_size_override("font_size", 14)
+		recipe_label.add_theme_color_override("font_color", Color(0.30, 0.12, 0.08, 1.0))
+		recipe_label.add_theme_color_override("font_outline_color", Color(0.94, 0.82, 0.62, 1.0))
+		recipe_label.add_theme_constant_override("outline_size", 1)
+		recipe_text_column.add_child(recipe_label)
 
 		recipe_rows[recipe.recipe_id] = {
 			"marker": marker,
 			"image": recipe_image,
+			"title": recipe_title,
 			"label": recipe_label
 		}
 
@@ -692,7 +711,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			else:
 				marker.color = RECIPE_COLOR_OPPONENT
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
-			recipe_label.text = "%s\\nFabricada" % recipe.display_name
+			recipe_label.text = "Fabricada"
 			continue
 
 		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
@@ -704,7 +723,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 						marker.color = RECIPE_COLOR_OPPONENT
 					break
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "enchanted")
-			recipe_label.text = "%s\\nEncantada" % recipe.display_name
+			recipe_label.text = "Encantada"
 			continue
 
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
@@ -716,12 +735,12 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 						marker.color = RECIPE_COLOR_OPPONENT
 					break
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
-			recipe_label.text = "%s\\nFabricada y retirada" % recipe.display_name
+			recipe_label.text = "Fabricada y retirada"
 			continue
 
 		marker.color = RECIPE_COLOR_UNCRAFTED
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
-		recipe_label.text = "%s\\n%s" % [recipe.display_name, _get_recipe_material_text(recipe)]
+		recipe_label.text = _get_recipe_material_text(recipe)
 
 
 func _get_card_display_text(card: CardInstance) -> String:
