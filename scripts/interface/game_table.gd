@@ -48,6 +48,9 @@ func _process(delta: float) -> void:
 	timer_remaining = maxf(0.0, timer_remaining - delta)
 	_update_timer_label()
 
+	if previous_time > 5.0 and timer_remaining <= 5.0:
+		_refresh_interface()
+
 	if previous_time > 30.0 and timer_remaining <= 30.0 and not has_drawn_this_turn:
 		_on_draw_phase_expired()
 
@@ -546,6 +549,9 @@ func _refresh_interface() -> void:
 				disabled_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(disabled_overlay)
 
+			if is_turn_timer_active and timer_remaining <= 5.0:
+				_pulse_hand_card(card_button)
+
 			if card_is_selected:
 				var selection_label := Label.new()
 				selection_label.text = "✓"
@@ -570,8 +576,6 @@ func _refresh_interface() -> void:
 			card_button.disabled = true
 
 		hand_grid.add_child(card_button)
-		if slot_index < active_player.hand.size() and is_turn_timer_active and timer_remaining <= 5.0:
-			_pulse_hand_card(card_button)
 
 	_update_completion_area()
 	_update_recipe_status(game_state, active_player)
