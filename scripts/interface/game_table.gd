@@ -159,7 +159,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
 	draw_button.text = ""
-	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"))
+	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
 
 	deck_label = Label.new()
 	deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
