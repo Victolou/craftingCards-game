@@ -1055,7 +1055,7 @@ func _add_button_image(target_button: Button, image_texture: Texture2D) -> void:
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	image.texture = image_texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_SCALE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_button.add_child(image)
 
