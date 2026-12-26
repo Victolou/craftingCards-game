@@ -624,8 +624,8 @@ func _pulse_hand_card(card_button: Button) -> void:
 	pulse_tween.set_loops()
 	pulse_tween.set_trans(Tween.TRANS_SINE)
 	pulse_tween.set_ease(Tween.EASE_IN_OUT)
-	pulse_tween.tween_property(pulse_overlay, "color:a", 0.18, 1.2)
-	pulse_tween.tween_property(pulse_overlay, "color:a", 0.0, 1.2)
+	pulse_tween.tween_property(pulse_overlay, "color:a", 0.35, 0.9)
+	pulse_tween.tween_property(pulse_overlay, "color:a", 0.0, 0.9)
 
 
 func _update_completion_area() -> void:
