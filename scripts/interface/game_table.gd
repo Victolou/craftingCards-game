@@ -6,6 +6,8 @@ const INITIAL_TURN_TIME: float = 60.0
 const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
 const PLAYER_ONE_COLOR: Color = Color(0.141, 0.349, 0.651, 1.0)
 const PLAYER_TWO_COLOR: Color = Color(0.659, 0.196, 0.196, 1.0)
+const PLAYER_ONE_SCORE_COLOR: Color = Color(0.48, 0.70, 1.0, 1.0)
+const PLAYER_TWO_SCORE_COLOR: Color = Color(1.0, 0.52, 0.52, 1.0)
 
 var game_controller: GameController
 var status_label: Label
@@ -614,7 +616,12 @@ func _refresh_interface() -> void:
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
 		var score_text := String.num(player.get_score_points(), 1).replace(".", ",")
-		score_labels[player_index].add_theme_color_override("font_color", PLAYER_ONE_COLOR if player_index == 0 else PLAYER_TWO_COLOR)
+		var score_color := PLAYER_ONE_SCORE_COLOR
+		if player_index == 1:
+			score_color = PLAYER_TWO_SCORE_COLOR
+		score_labels[player_index].add_theme_color_override("font_color", score_color)
+		score_labels[player_index].add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 1.0))
+		score_labels[player_index].add_theme_constant_override("outline_size", 5)
 		score_labels[player_index].text = "%s: %s/100,0" % [
 			player.player_name,
 			score_text
