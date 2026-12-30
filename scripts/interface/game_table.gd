@@ -243,20 +243,15 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 
 func _create_hand_area(parent: VBoxContainer) -> void:
 	var hand_panel := PanelContainer.new()
+	hand_panel.custom_minimum_size = Vector2(0, 320)
 	hand_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hand_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	parent.add_child(hand_panel)
 
-	var hand_padding := MarginContainer.new()
-	hand_padding.add_theme_constant_override("margin_left", 0)
-	hand_padding.add_theme_constant_override("margin_right", 0)
-	hand_padding.add_theme_constant_override("margin_top", 0)
-	hand_padding.add_theme_constant_override("margin_bottom", 0)
-	hand_panel.add_child(hand_padding)
-
 	var hand_column := VBoxContainer.new()
+	hand_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hand_column.add_theme_constant_override("separation", 8)
-	hand_padding.add_child(hand_column)
+	hand_panel.add_child(hand_column)
 
 	hand_grid = GridContainer.new()
 	hand_grid.columns = HAND_COLUMNS
