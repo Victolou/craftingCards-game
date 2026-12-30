@@ -256,7 +256,7 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	hand_grid = GridContainer.new()
 	hand_grid.columns = HAND_COLUMNS
 	hand_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hand_grid.add_theme_constant_override("h_separation", 8)
+	hand_grid.add_theme_constant_override("h_separation", 0)
 	hand_grid.add_theme_constant_override("v_separation", 8)
 	hand_column.add_child(hand_grid)
 
