@@ -769,6 +769,13 @@ func _refresh_interface() -> void:
 	if active_player.hand.size() >= PlayerState.MAX_HAND_SIZE:
 		draw_button.disabled = true
 
+	if has_drawn_this_turn:
+		draw_button.modulate = Color(0.45, 0.45, 0.45, 1.0)
+		discard_pile_button.modulate = Color(0.45, 0.45, 0.45, 1.0)
+	else:
+		draw_button.modulate = Color.WHITE
+		discard_pile_button.modulate = Color.WHITE
+
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over or not has_drawn_this_turn
 	completion_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
