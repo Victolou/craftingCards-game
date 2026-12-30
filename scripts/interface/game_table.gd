@@ -259,7 +259,7 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 
 
 func _apply_textured_button_style(action_button: Button) -> void:
-	var button_texture: Texture2D = _load_texture("res://assets/sprites/ui/buttons/rectangular.png")
+	var button_texture: Texture2D = _load_texture("res://assets/sprites/ui/buttons/wide.png")
 
 	var normal_style := StyleBoxTexture.new()
 	normal_style.texture = button_texture
