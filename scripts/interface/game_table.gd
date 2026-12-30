@@ -4,8 +4,8 @@ const HAND_SLOT_COUNT: int = 10
 const HAND_COLUMNS: int = 5
 const INITIAL_TURN_TIME: float = 60.0
 const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
-const RECIPE_COLOR_PLAYER: Color = Color(0.25, 0.75, 0.38, 1.0)
-const RECIPE_COLOR_OPPONENT: Color = Color(0.85, 0.25, 0.28, 1.0)
+const PLAYER_ONE_COLOR: Color = Color(0.141, 0.349, 0.651, 1.0)
+const PLAYER_TWO_COLOR: Color = Color(0.659, 0.196, 0.196, 1.0)
 
 var game_controller: GameController
 var status_label: Label
@@ -614,6 +614,7 @@ func _refresh_interface() -> void:
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
 		var score_text := String.num(player.get_score_points(), 1).replace(".", ",")
+		score_labels[player_index].add_theme_color_override("font_color", PLAYER_ONE_COLOR if player_index == 0 else PLAYER_TWO_COLOR)
 		score_labels[player_index].text = "%s: %s/100,0" % [
 			player.player_name,
 			score_text
@@ -736,6 +737,17 @@ func _can_select_card(card: CardInstance) -> bool:
 	return selected_cards.size() < 3
 
 
+func _get_player_color(game_state: GameState, player_id: String) -> Color:
+	for player_index in range(game_state.players.size()):
+		var player: PlayerState = game_state.players[player_index]
+		if player.player_id == player_id:
+			if player_index == 0:
+				return PLAYER_ONE_COLOR
+			return PLAYER_TWO_COLOR
+
+	return RECIPE_COLOR_UNCRAFTED
+
+
 func _set_recipe_marker_color(marker: Panel, color: Color) -> void:
 	var marker_style := StyleBoxFlat.new()
 	marker_style.bg_color = color
@@ -757,10 +769,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				break
 
 		if crafted_object != null:
-			if crafted_object.owner_player_id == active_player.player_id:
-				_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
-			else:
-				_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
+			_set_recipe_marker_color(marker, _get_player_color(game_state, crafted_object.owner_player_id))
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
 			recipe_label.text = "Fabricada"
@@ -769,10 +778,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
-					if player.player_id == active_player.player_id:
-						_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
-					else:
-						_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
+					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
 					break
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "enchanted")
@@ -782,10 +788,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
-					if player.player_id == active_player.player_id:
-						_set_recipe_marker_color(marker, RECIPE_COLOR_PLAYER)
-					else:
-						_set_recipe_marker_color(marker, RECIPE_COLOR_OPPONENT)
+					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
 					break
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
