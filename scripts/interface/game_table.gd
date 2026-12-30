@@ -84,7 +84,7 @@ func _build_interface() -> void:
 	var game_border_style := StyleBoxFlat.new()
 	game_border_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
 	game_border_style.set_border_width_all(0)
-	game_border_style.border_width_bottom = 3
+	game_border_style.border_width_top = 3
 	game_border_style.border_color = active_player_color
 	game_border_style.set_corner_radius_all(0)
 	game_border_panel.add_theme_stylebox_override("panel", game_border_style)
