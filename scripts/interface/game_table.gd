@@ -1105,7 +1105,7 @@ func _on_discard_pressed() -> void:
 
 func _configure_visual_resources() -> void:
 	var game_theme := Theme.new()
-	game_theme.default_font = load("res://assets/fonts/UncialAntiqua-Regular.ttf") as Font
+	game_theme.default_font = load("res://assets/fonts/MedievalSharp-Regular.ttf") as Font
 	game_theme.default_font_size = 22
 
 	var texto_dorado := Color(1.0, 0.9, 0.62, 1.0)
