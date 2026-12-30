@@ -76,10 +76,10 @@ func _build_interface() -> void:
 
 	game_border_panel = Panel.new()
 	game_border_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	game_border_panel.offset_left = 8.0
-	game_border_panel.offset_top = 8.0
-	game_border_panel.offset_right = -8.0
-	game_border_panel.offset_bottom = -8.0
+	game_border_panel.offset_left = 0.0
+	game_border_panel.offset_top = 0.0
+	game_border_panel.offset_right = 0.0
+	game_border_panel.offset_bottom = 0.0
 	game_border_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var game_border_style := StyleBoxFlat.new()
 	game_border_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
