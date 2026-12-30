@@ -56,6 +56,7 @@ var timing_success_count: int = 0
 var timing_all_hits_perfect: bool = true
 var pending_craft_name: String = ""
 var pending_craft_points_x2: int = 0
+var is_craft_reward_animation_active: bool = false
 
 
 func _ready() -> void:
@@ -66,6 +67,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_craft_reward_animation_active:
+		return
+
 	if is_timing_minigame_active:
 		timing_cursor_position += timing_cursor_direction * timing_cursor_speed * delta
 		if timing_cursor_position >= 1.0:
@@ -1455,6 +1459,7 @@ func _finish_timing_minigame(success: bool, perfect: bool) -> void:
 
 	selected_cards.clear()
 	_play_sound("correct")
+	await _play_craft_reward_animation(crafted_object, active_player)
 	var round_finished: bool = game_controller.resolve_player_hand_after_action(active_player)
 	if round_finished:
 		has_drawn_this_turn = false
@@ -1470,6 +1475,97 @@ func _finish_timing_minigame(success: bool, perfect: bool) -> void:
 		else:
 			status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
 	_refresh_interface()
+
+
+func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: PlayerState) -> void:
+	if crafted_object == null or active_player == null:
+		return
+
+	is_craft_reward_animation_active = true
+
+	var reward_overlay := Control.new()
+	reward_overlay.name = "AnimacionRecompensaCrafteo"
+	reward_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	reward_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	reward_overlay.z_index = 100
+	add_child(reward_overlay)
+
+	var dark_background := ColorRect.new()
+	dark_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dark_background.color = Color(0.0, 0.0, 0.0, 0.76)
+	dark_background.mouse_filter = Control.MOUSE_FILTER_STOP
+	reward_overlay.add_child(dark_background)
+
+	var reward_column := VBoxContainer.new()
+	reward_column.anchor_left = 0.5
+	reward_column.anchor_top = 0.5
+	reward_column.anchor_right = 0.5
+	reward_column.anchor_bottom = 0.5
+	reward_column.offset_left = -220.0
+	reward_column.offset_top = -230.0
+	reward_column.offset_right = 220.0
+	reward_column.offset_bottom = 230.0
+	reward_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward_column.add_theme_constant_override("separation", 14)
+	reward_overlay.add_child(reward_column)
+
+	var object_title := Label.new()
+	object_title.text = crafted_object.display_name.to_upper()
+	object_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	object_title.add_theme_font_size_override("font_size", 32)
+	reward_column.add_child(object_title)
+
+	var object_image := TextureRect.new()
+	object_image.custom_minimum_size = Vector2(300.0, 250.0)
+	object_image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	object_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	object_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	object_image.texture = _get_recipe_texture(crafted_object.recipe_id, "crafted")
+	object_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	object_image.scale = Vector2(0.65, 0.65)
+	reward_column.add_child(object_image)
+
+	var points_label := Label.new()
+	points_label.text = ""
+	points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	points_label.add_theme_font_size_override("font_size", 30)
+	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
+	reward_column.add_child(points_label)
+
+	var image_tween := create_tween()
+	image_tween.set_parallel(true)
+	image_tween.tween_property(object_image, "modulate:a", 1.0, 0.45)
+	image_tween.tween_property(object_image, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await image_tween.finished
+
+	await get_tree().create_timer(0.45).timeout
+
+	var final_score: float = active_player.get_score_points()
+	var earned_points: float = float(crafted_object.points_x2) / 2.0
+	var initial_score: float = final_score - earned_points
+	points_label.text = "+%s puntos" % String.num(earned_points, 1).replace(".", ",")
+
+	var score_tween := create_tween()
+	score_tween.tween_method(
+		func(value: float) -> void:
+			points_label.text = "+%s puntos  ·  Total: %s" % [
+				String.num(earned_points, 1).replace(".", ","),
+				String.num(value, 1).replace(".", ",")
+			],
+		initial_score,
+		final_score,
+		1.0
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await score_tween.finished
+
+	await get_tree().create_timer(0.65).timeout
+
+	var fade_tween := create_tween()
+	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 0.25)
+	await fade_tween.finished
+	reward_overlay.queue_free()
+
+	is_craft_reward_animation_active = false
 
 
 func _on_draw_pressed() -> void:
