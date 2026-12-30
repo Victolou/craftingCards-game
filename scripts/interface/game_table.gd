@@ -31,6 +31,7 @@ var sound_player: AudioStreamPlayer
 var music_player: AudioStreamPlayer
 
 var selected_cards: Array[CardInstance] = []
+var active_player_color: Color = PLAYER_ONE_COLOR
 var has_drawn_this_turn: bool = false
 var timer_remaining: float = 0.0
 var is_initial_timer_active: bool = false
@@ -287,10 +288,10 @@ func _apply_textured_button_style(action_button: Button) -> void:
 	normal_style.content_margin_bottom = 10.0
 
 	var hover_style := normal_style.duplicate() as StyleBoxTexture
-	hover_style.modulate_color = Color(1.25, 1.15, 0.85, 1.0)
+	hover_style.modulate_color = active_player_color.lightened(0.35)
 
 	var pressed_style := normal_style.duplicate() as StyleBoxTexture
-	pressed_style.modulate_color = Color(0.78, 0.68, 0.48, 1.0)
+	pressed_style.modulate_color = active_player_color.darkened(0.2)
 
 	var disabled_style := normal_style.duplicate() as StyleBoxTexture
 	disabled_style.modulate_color = Color(0.48, 0.48, 0.48, 0.75)
@@ -312,10 +313,10 @@ func _apply_action_button_style(action_button: Button) -> void:
 	normal_style.content_margin_bottom = 10.0
 
 	var hover_style := normal_style.duplicate() as StyleBoxFlat
-	hover_style.bg_color = Color(0.48, 0.32, 0.12, 0.88)
+	hover_style.bg_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.82)
 	hover_style.set_border_width_all(3)
-	hover_style.border_color = Color(1.0, 0.82, 0.38, 1.0)
-	hover_style.shadow_color = Color(1.0, 0.72, 0.22, 0.55)
+	hover_style.border_color = active_player_color.lightened(0.35)
+	hover_style.shadow_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.55)
 	hover_style.shadow_size = 8
 	var pressed_style := hover_style.duplicate() as StyleBoxFlat
 	var disabled_style := normal_style.duplicate() as StyleBoxFlat
@@ -634,6 +635,13 @@ func _refresh_interface() -> void:
 		status_label.text = "No se ha podido determinar el jugador activo."
 		_refresh_player_name_colors()
 		return
+
+	active_player_color = _get_player_color(game_state, active_player.player_id)
+	_apply_textured_button_style(completion_button)
+	_apply_textured_button_style(discard_button)
+	_apply_textured_button_style(undo_button)
+	_apply_action_button_style(draw_button)
+	_apply_action_button_style(discard_pile_button)
 
 	if game_state.is_game_over:
 		_stop_turn_timer()
