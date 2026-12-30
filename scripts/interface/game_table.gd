@@ -131,71 +131,29 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	top_row.add_theme_constant_override("separation", 10)
 	parent.add_child(top_row)
 
-	var draw_panel := PanelContainer.new()
-	draw_panel.custom_minimum_size = Vector2(136, 0)
-	draw_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var draw_style := StyleBoxFlat.new()
-	draw_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
-	draw_style.set_corner_radius_all(14)
-	draw_style.set_border_width_all(0)
-	draw_style.content_margin_left = 10.0
-	draw_style.content_margin_right = 10.0
-	draw_style.content_margin_top = 10.0
-	draw_style.content_margin_bottom = 10.0
-	draw_panel.add_theme_stylebox_override("panel", draw_style)
-	draw_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_configure_action_panel_hover(draw_panel, draw_style)
-	top_row.add_child(draw_panel)
-
-	var draw_column := VBoxContainer.new()
-	draw_column.custom_minimum_size = Vector2(116, 0)
-	draw_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	draw_column.add_theme_constant_override("separation", 5)
-	draw_column.mouse_filter = Control.MOUSE_FILTER_PASS
-	draw_panel.add_child(draw_column)
-
 	draw_button = Button.new()
-	draw_button.text = ""
-	draw_button.custom_minimum_size = Vector2(112, 142)
-	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	draw_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	draw_button.custom_minimum_size = Vector2(136, 170)
+	draw_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	draw_button.clip_contents = true
+	_apply_action_button_style(draw_button)
 	draw_button.pressed.connect(_on_draw_pressed)
-	draw_column.add_child(draw_button)
-	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
-
-	var discard_panel := PanelContainer.new()
-	discard_panel.custom_minimum_size = Vector2(136, 0)
-	discard_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var discard_style := StyleBoxFlat.new()
-	discard_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
-	discard_style.set_corner_radius_all(14)
-	discard_style.set_border_width_all(0)
-	discard_style.content_margin_left = 10.0
-	discard_style.content_margin_right = 10.0
-	discard_style.content_margin_top = 10.0
-	discard_style.content_margin_bottom = 10.0
-	discard_panel.add_theme_stylebox_override("panel", discard_style)
-	discard_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_configure_action_panel_hover(discard_panel, discard_style)
-	top_row.add_child(discard_panel)
-
-	var discard_column := VBoxContainer.new()
-	discard_column.custom_minimum_size = Vector2(116, 0)
-	discard_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	discard_column.add_theme_constant_override("separation", 5)
-	discard_column.mouse_filter = Control.MOUSE_FILTER_PASS
-	discard_panel.add_child(discard_column)
+	top_row.add_child(draw_button)
+	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 10.0, false)
 
 	discard_pile_button = Button.new()
-	discard_pile_button.custom_minimum_size = Vector2(112, 142)
-	discard_pile_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	discard_pile_button.pressed.connect(_on_pickup_discard_pressed)
+	discard_pile_button.custom_minimum_size = Vector2(136, 170)
+	discard_pile_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	discard_pile_button.clip_contents = true
-	discard_pile_button.mouse_filter = Control.MOUSE_FILTER_PASS
-	discard_column.add_child(discard_pile_button)
+	_apply_action_button_style(discard_pile_button)
+	discard_pile_button.pressed.connect(_on_pickup_discard_pressed)
+	top_row.add_child(discard_pile_button)
 
 	discard_image = TextureRect.new()
 	discard_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	discard_image.offset_left = 10.0
+	discard_image.offset_top = 10.0
+	discard_image.offset_right = -10.0
+	discard_image.offset_bottom = -10.0
 	discard_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	discard_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	discard_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -290,19 +248,25 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	hand_column.add_child(hand_grid)
 
 
-func _configure_action_panel_hover(panel: PanelContainer, base_style: StyleBoxFlat) -> void:
-	var hover_style := base_style.duplicate() as StyleBoxFlat
+func _apply_action_button_style(action_button: Button) -> void:
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	normal_style.set_corner_radius_all(14)
+	normal_style.set_border_width_all(0)
+	normal_style.content_margin_left = 10.0
+	normal_style.content_margin_right = 10.0
+	normal_style.content_margin_top = 10.0
+	normal_style.content_margin_bottom = 10.0
+
+	var hover_style := normal_style.duplicate() as StyleBoxFlat
 	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.72)
-	panel.mouse_entered.connect(_on_action_panel_mouse_entered.bind(panel, hover_style))
-	panel.mouse_exited.connect(_on_action_panel_mouse_exited.bind(panel, base_style))
+	var pressed_style := hover_style.duplicate() as StyleBoxFlat
+	var disabled_style := normal_style.duplicate() as StyleBoxFlat
 
-
-func _on_action_panel_mouse_entered(panel: PanelContainer, hover_style: StyleBoxFlat) -> void:
-	panel.add_theme_stylebox_override("panel", hover_style)
-
-
-func _on_action_panel_mouse_exited(panel: PanelContainer, base_style: StyleBoxFlat) -> void:
-	panel.add_theme_stylebox_override("panel", base_style)
+	action_button.add_theme_stylebox_override("normal", normal_style)
+	action_button.add_theme_stylebox_override("hover", hover_style)
+	action_button.add_theme_stylebox_override("pressed", pressed_style)
+	action_button.add_theme_stylebox_override("disabled", disabled_style)
 
 
 func _create_recipe_panel(parent: VBoxContainer) -> void:
