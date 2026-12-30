@@ -689,7 +689,7 @@ func _refresh_interface() -> void:
 		score_labels[player_index].add_theme_color_override("font_color", score_color)
 		score_labels[player_index].add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 1.0))
 		score_labels[player_index].add_theme_constant_override("outline_size", 5)
-		score_labels[player_index].text = "%s:                  %s" % [
+		score_labels[player_index].text = "%s:                              %s" % [
 			player.player_name,
 			score_text
 		]
