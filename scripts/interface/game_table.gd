@@ -250,8 +250,8 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	var hand_padding := MarginContainer.new()
 	hand_padding.add_theme_constant_override("margin_left", 0)
 	hand_padding.add_theme_constant_override("margin_right", 0)
-	hand_padding.add_theme_constant_override("margin_top", 40)
-	hand_padding.add_theme_constant_override("margin_bottom", 40)
+	hand_padding.add_theme_constant_override("margin_top", 0)
+	hand_padding.add_theme_constant_override("margin_bottom", 0)
 	hand_panel.add_child(hand_padding)
 
 	var hand_column := VBoxContainer.new()
