@@ -1527,7 +1527,7 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	uncrafted_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	uncrafted_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	uncrafted_image.texture = _get_recipe_texture(crafted_object.recipe_id, "uncrafted")
-	uncrafted_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	uncrafted_image.modulate = Color.WHITE
 	uncrafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	object_image_container.add_child(uncrafted_image)
 
@@ -1547,17 +1547,26 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
 	reward_column.add_child(points_label)
 
-	# Primero aparece poco a poco la versión sin craftear.
-	var uncrafted_tween := create_tween()
-	uncrafted_tween.tween_property(uncrafted_image, "modulate:a", 1.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await uncrafted_tween.finished
+	# La imagen sin craftear aparece desde el principio y flota suavemente.
+	var floating_tween := create_tween().set_loops()
+	floating_tween.set_trans(Tween.TRANS_SINE)
+	floating_tween.set_ease(Tween.EASE_IN_OUT)
+	floating_tween.tween_property(uncrafted_image, "offset_top", -12.0, 1.1)
+	floating_tween.parallel().tween_property(uncrafted_image, "offset_bottom", -12.0, 1.1)
+	floating_tween.tween_property(uncrafted_image, "offset_top", 0.0, 1.1)
+	floating_tween.parallel().tween_property(uncrafted_image, "offset_bottom", 0.0, 1.1)
+	floating_tween.tween_property(crafted_image, "offset_top", -12.0, 1.1)
+	floating_tween.parallel().tween_property(crafted_image, "offset_bottom", -12.0, 1.1)
+	floating_tween.tween_property(crafted_image, "offset_top", 0.0, 1.1)
+	floating_tween.parallel().tween_property(crafted_image, "offset_bottom", 0.0, 1.1)
 
 	await get_tree().create_timer(0.7).timeout
 
-	# Después aparece la versión crafteada por encima de la imagen anterior.
+	# La versión crafteada aparece progresivamente por encima de la original.
 	var image_tween := create_tween()
 	image_tween.tween_property(crafted_image, "modulate:a", 1.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await image_tween.finished
+	floating_tween.kill()
 
 	await get_tree().create_timer(1.2).timeout
 
