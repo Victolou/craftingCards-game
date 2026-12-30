@@ -1589,8 +1589,11 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 
 	await get_tree().create_timer(1.5).timeout
 
+	# El modal completo se desvanece suavemente antes de desaparecer.
 	var fade_tween := create_tween()
-	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 0.5)
+	fade_tween.set_trans(Tween.TRANS_SINE)
+	fade_tween.set_ease(Tween.EASE_IN_OUT)
+	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 1.2)
 	await fade_tween.finished
 	floating_tween.kill()
 	reward_overlay.queue_free()
