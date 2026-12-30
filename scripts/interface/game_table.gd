@@ -340,7 +340,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		enchantment_marker.custom_minimum_size = Vector2(15, 15)
 		enchantment_marker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		enchantment_marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		enchantment_marker.visible = false
+		enchantment_marker.visible = true
 		var enchantment_marker_style := StyleBoxFlat.new()
 		enchantment_marker_style.bg_color = RECIPE_COLOR_UNCRAFTED
 		enchantment_marker_style.set_corner_radius_all(8)
@@ -832,8 +832,9 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				crafted_object = object
 				break
 
+		_set_recipe_marker_color(enchantment_marker, RECIPE_COLOR_UNCRAFTED)
+
 		if crafted_object != null:
-			enchantment_marker.visible = false
 			_set_recipe_marker_color(marker, _get_player_color(game_state, crafted_object.owner_player_id))
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
@@ -841,8 +842,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
-			enchantment_marker.visible = game_state.enchanted_recipe_owner_ids.has(recipe.recipe_id)
-			if enchantment_marker.visible:
+			if game_state.enchanted_recipe_owner_ids.has(recipe.recipe_id):
 				_set_recipe_marker_color(enchantment_marker, _get_player_color(game_state, int(game_state.enchanted_recipe_owner_ids[recipe.recipe_id])))
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
@@ -854,7 +854,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
-			enchantment_marker.visible = false
+			enchantment_marker.visible = true
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
@@ -865,7 +865,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		_set_recipe_marker_color(marker, RECIPE_COLOR_UNCRAFTED)
-		enchantment_marker.visible = false
+		enchantment_marker.visible = true
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = _get_recipe_material_text(recipe)
 
