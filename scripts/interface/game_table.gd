@@ -642,7 +642,7 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card), 16.0, false)
+			_add_button_image(card_button, _get_card_texture(card), 16.0, false, 8.0)
 
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
@@ -1335,7 +1335,7 @@ func _apply_hand_card_style(card_button: Button) -> void:
 	card_button.add_theme_stylebox_override("pressed", pressed_style)
 	card_button.add_theme_stylebox_override("disabled", disabled_style)
 
-func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true) -> void:
+func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true, horizontal_inset: float = -1.0) -> void:
 	if image_texture == null:
 		target_button.text = "Imagen no disponible"
 		return
@@ -1343,9 +1343,12 @@ func _add_button_image(target_button: Button, image_texture: Texture2D, inset: f
 	target_button.text = ""
 	var image := TextureRect.new()
 	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	image.offset_left = inset
+	var side_inset := inset
+	if horizontal_inset >= 0.0:
+		side_inset = horizontal_inset
+	image.offset_left = side_inset
 	image.offset_top = inset
-	image.offset_right = -inset
+	image.offset_right = -side_inset
 	image.offset_bottom = -inset
 	image.texture = image_texture
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
