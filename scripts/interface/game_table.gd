@@ -52,6 +52,8 @@ var timing_cursor_direction: float = 1.0
 var timing_cursor_speed: float = 1.0
 var timing_target_width: float = 0.24
 var timing_perfect_width: float = 0.08
+var timing_success_count: int = 0
+var timing_all_hits_perfect: bool = true
 var pending_craft_name: String = ""
 var pending_craft_points_x2: int = 0
 
@@ -1270,6 +1272,8 @@ func _open_timing_minigame(craft_info: Dictionary) -> void:
 	timing_cursor_speed = lerpf(0.72, 1.55, difficulty)
 	timing_cursor_position = 0.0
 	timing_cursor_direction = 1.0
+	timing_success_count = 0
+	timing_all_hits_perfect = true
 	is_timing_minigame_active = true
 
 	timing_modal = Control.new()
@@ -1358,7 +1362,7 @@ func _open_timing_minigame(craft_info: Dictionary) -> void:
 	modal_column.add_child(timing_status_label)
 
 	timing_button = Button.new()
-	timing_button.text = "GOLPEAR"
+	timing_button.text = "GOLPEAR (1/3)"
 	timing_button.custom_minimum_size = Vector2(220.0, 58.0)
 	timing_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	timing_button.pressed.connect(_on_timing_strike_pressed)
@@ -1389,15 +1393,33 @@ func _on_timing_strike_pressed() -> void:
 		return
 
 	var distance_to_center: float = absf(timing_cursor_position - 0.5)
-	if distance_to_center <= timing_perfect_width * 0.5:
-		timing_status_label.text = "¡PERFECTO! Has dominado el crafteo."
-		_finish_timing_minigame(true, true)
-	elif distance_to_center <= timing_target_width * 0.5:
-		timing_status_label.text = "¡Buen golpe! Crafteo completado."
-		_finish_timing_minigame(true, false)
+	var hit_perfect: bool = distance_to_center <= timing_perfect_width * 0.5
+	var hit_normal: bool = distance_to_center <= timing_target_width * 0.5
+
+	if hit_perfect or hit_normal:
+		timing_success_count += 1
+		if not hit_perfect:
+			timing_all_hits_perfect = false
+
+		if timing_success_count >= 3:
+			if hit_perfect:
+				timing_status_label.text = "¡TERCER ACIERTO PERFECTO!"
+			else:
+				timing_status_label.text = "¡TRES ACIERTOS! Crafteo completado."
+			_finish_timing_minigame(true, timing_all_hits_perfect)
+			return
+
+		if hit_perfect:
+			timing_status_label.text = "¡PERFECTO! Aciertos: %d/3. ¡Sigue así!" % timing_success_count
+		else:
+			timing_status_label.text = "¡ACIERTO! Aciertos: %d/3. Te faltan %d." % [timing_success_count, 3 - timing_success_count]
+		timing_button.text = "GOLPEAR (%d/3)" % (timing_success_count + 1)
+		timing_cursor_position = 0.0
+		timing_cursor_direction = 1.0
+		_update_timing_bar_layout()
 	else:
 		_play_sound("incorrect")
-		timing_status_label.text = "¡Fallo! Conservas los materiales. Vuelve a intentarlo."
+		timing_status_label.text = "¡Fallo! Necesitas 3 aciertos. Conservas los materiales."
 		_finish_timing_minigame(false, false)
 
 
