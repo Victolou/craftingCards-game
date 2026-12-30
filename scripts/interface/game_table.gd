@@ -705,10 +705,10 @@ func _refresh_interface() -> void:
 			if not has_drawn_this_turn or (not card_can_be_selected and not card_is_selected):
 				var disabled_overlay := ColorRect.new()
 				disabled_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				disabled_overlay.offset_left = 0.0
-				disabled_overlay.offset_top = 0.0
-				disabled_overlay.offset_right = 0.0
-				disabled_overlay.offset_bottom = 0.0
+				disabled_overlay.offset_left = 2.0
+				disabled_overlay.offset_top = 20.0
+				disabled_overlay.offset_right = -2.0
+				disabled_overlay.offset_bottom = -20.0
 				disabled_overlay.color = Color(0.0, 0.0, 0.0, 0.58)
 				disabled_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(disabled_overlay)
