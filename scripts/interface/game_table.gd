@@ -1517,25 +1517,48 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	object_title.add_theme_font_size_override("font_size", 42)
 	reward_column.add_child(object_title)
 
+	var uncrafted_texture: Texture2D = _get_recipe_texture(crafted_object.recipe_id, "uncrafted")
+	var crafted_texture: Texture2D = _get_recipe_texture(crafted_object.recipe_id, "crafted")
+	var uncrafted_size: Vector2 = uncrafted_texture.get_size() if uncrafted_texture != null else Vector2.ZERO
+	var crafted_size: Vector2 = crafted_texture.get_size() if crafted_texture != null else Vector2.ZERO
+	var image_container_size := Vector2(
+		maxf(uncrafted_size.x, crafted_size.x),
+		maxf(uncrafted_size.y, crafted_size.y)
+	)
+
 	var object_image_container := Control.new()
-	object_image_container.custom_minimum_size = Vector2(440.0, 360.0)
+	object_image_container.custom_minimum_size = image_container_size
 	object_image_container.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	reward_column.add_child(object_image_container)
 
 	var uncrafted_image := TextureRect.new()
-	uncrafted_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	uncrafted_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	uncrafted_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	uncrafted_image.texture = _get_recipe_texture(crafted_object.recipe_id, "uncrafted")
+	uncrafted_image.anchor_left = 0.5
+	uncrafted_image.anchor_top = 0.5
+	uncrafted_image.anchor_right = 0.5
+	uncrafted_image.anchor_bottom = 0.5
+	uncrafted_image.offset_left = -uncrafted_size.x / 2.0
+	uncrafted_image.offset_top = -uncrafted_size.y / 2.0
+	uncrafted_image.offset_right = uncrafted_size.x / 2.0
+	uncrafted_image.offset_bottom = uncrafted_size.y / 2.0
+	uncrafted_image.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+	uncrafted_image.stretch_mode = TextureRect.STRETCH_KEEP
+	uncrafted_image.texture = uncrafted_texture
 	uncrafted_image.modulate = Color.WHITE
 	uncrafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	object_image_container.add_child(uncrafted_image)
 
 	var crafted_image := TextureRect.new()
-	crafted_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	crafted_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	crafted_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crafted_image.texture = _get_recipe_texture(crafted_object.recipe_id, "crafted")
+	crafted_image.anchor_left = 0.5
+	crafted_image.anchor_top = 0.5
+	crafted_image.anchor_right = 0.5
+	crafted_image.anchor_bottom = 0.5
+	crafted_image.offset_left = -crafted_size.x / 2.0
+	crafted_image.offset_top = -crafted_size.y / 2.0
+	crafted_image.offset_right = crafted_size.x / 2.0
+	crafted_image.offset_bottom = crafted_size.y / 2.0
+	crafted_image.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+	crafted_image.stretch_mode = TextureRect.STRETCH_KEEP
+	crafted_image.texture = crafted_texture
 	crafted_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	crafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	object_image_container.add_child(crafted_image)
