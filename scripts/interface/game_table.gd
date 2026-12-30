@@ -10,8 +10,8 @@ const PLAYER_ONE_SCORE_COLOR: Color = Color(0.48, 0.70, 1.0, 1.0)
 const PLAYER_TWO_SCORE_COLOR: Color = Color(1.0, 0.52, 0.52, 1.0)
 
 var game_controller: GameController
-var status_label: Label
-var turn_label: Label
+var status_label: RichTextLabel
+var turn_label: RichTextLabel
 var timer_label: Label
 var discard_label: Label
 var score_labels: Array[Label] = []
@@ -91,8 +91,13 @@ func _build_interface() -> void:
 	timer_label.add_theme_font_size_override("font_size", 24)
 	header.add_child(timer_label)
 
-	turn_label = Label.new()
+	turn_label = RichTextLabel.new()
+	turn_label.bbcode_enabled = true
+	turn_label.fit_content = false
+	turn_label.scroll_active = false
+	turn_label.selection_enabled = false
 	turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	turn_label.custom_minimum_size = Vector2(0, 32)
 	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	turn_label.add_theme_font_size_override("font_size", 18)
 	header.add_child(turn_label)
@@ -120,7 +125,11 @@ func _build_interface() -> void:
 	_create_recipe_panel(sidebar)
 	_create_score_panel(sidebar)
 
-	status_label = Label.new()
+	status_label = RichTextLabel.new()
+	status_label.bbcode_enabled = true
+	status_label.fit_content = false
+	status_label.scroll_active = false
+	status_label.selection_enabled = false
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.custom_minimum_size = Vector2(0, 34)
@@ -526,6 +535,7 @@ func _refresh_interface() -> void:
 
 	if active_player == null:
 		status_label.text = "No se ha podido determinar el jugador activo."
+		_refresh_player_name_colors()
 		return
 
 	if game_state.is_game_over:
@@ -645,6 +655,39 @@ func _refresh_interface() -> void:
 					else:
 						status_label.text = "La partida ha terminado. %s gana con %s puntos." % [player.player_name, str(player.get_score_points())]
 					break
+
+	_refresh_player_name_colors()
+
+
+func _refresh_player_name_colors() -> void:
+	if game_controller == null or game_controller.game_state == null:
+		return
+
+	var game_state: GameState = game_controller.game_state
+	var labels: Array[RichTextLabel] = [turn_label, status_label]
+
+	for label in labels:
+		if label == null:
+			continue
+
+		var plain_text: String = label.get_parsed_text()
+		for player_index in range(game_state.players.size()):
+			var player: PlayerState = game_state.players[player_index]
+			if player.player_name.is_empty():
+				continue
+
+			var player_color: Color = PLAYER_ONE_SCORE_COLOR
+			if player_index == 1:
+				player_color = PLAYER_TWO_SCORE_COLOR
+
+			var color_hex: String = player_color.to_html(false)
+			var colored_name: String = "[color=#%s][outline_size=5][outline_color=#080604]%s[/outline_color][/outline_size][/color]" % [
+				color_hex,
+				player.player_name
+			]
+			plain_text = plain_text.replace(player.player_name, colored_name)
+
+		label.parse_bbcode(plain_text)
 
 
 func _pulse_hand_card(card_button: Button) -> void:
