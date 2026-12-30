@@ -53,6 +53,7 @@ var timing_cursor_speed: float = 1.0
 var timing_target_width: float = 0.24
 var timing_perfect_width: float = 0.08
 var timing_success_count: int = 0
+var timing_attempt_count: int = 0
 var timing_all_hits_perfect: bool = true
 var pending_craft_name: String = ""
 var pending_craft_points_x2: int = 0
@@ -1282,6 +1283,7 @@ func _open_timing_minigame(craft_info: Dictionary) -> void:
 	timing_cursor_position = 0.0
 	timing_cursor_direction = 1.0
 	timing_success_count = 0
+	timing_attempt_count = 0
 	timing_all_hits_perfect = true
 	is_timing_minigame_active = true
 
@@ -1401,6 +1403,8 @@ func _on_timing_strike_pressed() -> void:
 	if not is_timing_minigame_active:
 		return
 
+	timing_attempt_count += 1
+
 	var distance_to_center: float = absf(timing_cursor_position - 0.5)
 	var hit_perfect: bool = distance_to_center <= timing_perfect_width * 0.5
 	var hit_normal: bool = distance_to_center <= timing_target_width * 0.5
@@ -1409,28 +1413,33 @@ func _on_timing_strike_pressed() -> void:
 		timing_success_count += 1
 		if not hit_perfect:
 			timing_all_hits_perfect = false
-
-		if timing_success_count >= 3:
-			if hit_perfect:
-				timing_status_label.text = "¡TERCER ACIERTO PERFECTO!"
-			else:
-				timing_status_label.text = "¡TRES ACIERTOS! Crafteo completado."
-			_finish_timing_minigame(true, timing_all_hits_perfect)
-			return
-
-		if hit_perfect:
-			timing_status_label.text = "¡PERFECTO! Aciertos: %d/3. ¡Sigue así!" % timing_success_count
-		else:
-			timing_status_label.text = "¡ACIERTO! Aciertos: %d/3. Te faltan %d." % [timing_success_count, 3 - timing_success_count]
-		timing_button.text = "GOLPEAR (%d/3)" % (timing_success_count + 1)
-		timing_cursor_position = 0.0
-		timing_cursor_direction = 1.0
-		_update_timing_bar_layout()
 	else:
 		_play_sound("incorrect")
-		timing_status_label.text = "¡Fallo! Necesitas 3 aciertos. Conservas los materiales."
-		_finish_timing_minigame(false, false)
+		timing_all_hits_perfect = false
 
+	if timing_attempt_count >= 3:
+		if timing_success_count >= 2:
+			if timing_all_hits_perfect:
+				timing_status_label.text = "¡TRES ACIERTOS PERFECTOS! Crafteo completado."
+			else:
+				timing_status_label.text = "¡Crafteo completado! Aciertos: %d/3." % timing_success_count
+			_finish_timing_minigame(true, timing_all_hits_perfect)
+		else:
+			timing_status_label.text = "¡No has conseguido los 2 aciertos necesarios! Conservas los materiales."
+			_finish_timing_minigame(false, false)
+		return
+
+	if hit_perfect:
+		timing_status_label.text = "¡PERFECTO! Aciertos: %d/3. Intentos: %d/3." % [timing_success_count, timing_attempt_count]
+	elif hit_normal:
+		timing_status_label.text = "¡ACIERTO! Aciertos: %d/3. Intentos: %d/3." % [timing_success_count, timing_attempt_count]
+	else:
+		timing_status_label.text = "¡Fallo! Aciertos: %d/3. Te queda un intento." % timing_success_count
+
+	timing_button.text = "GOLPEAR (%d/3)" % (timing_attempt_count + 1)
+	timing_cursor_position = 0.0
+	timing_cursor_direction = 1.0
+	_update_timing_bar_layout()
 
 func _finish_timing_minigame(success: bool, perfect: bool) -> void:
 	is_timing_minigame_active = false
