@@ -1515,15 +1515,27 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	object_title.add_theme_font_size_override("font_size", 42)
 	reward_column.add_child(object_title)
 
-	var object_image := TextureRect.new()
-	object_image.custom_minimum_size = Vector2(440.0, 360.0)
-	object_image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	object_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	object_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	object_image.texture = _get_recipe_texture(crafted_object.recipe_id, "crafted")
-	object_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	object_image.scale = Vector2(0.45, 0.45)
-	reward_column.add_child(object_image)
+	var object_image_container := Control.new()
+	object_image_container.custom_minimum_size = Vector2(440.0, 360.0)
+	object_image_container.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	reward_column.add_child(object_image_container)
+
+	var uncrafted_image := TextureRect.new()
+	uncrafted_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	uncrafted_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	uncrafted_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	uncrafted_image.texture = _get_recipe_texture(crafted_object.recipe_id, "uncrafted")
+	uncrafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	object_image_container.add_child(uncrafted_image)
+
+	var crafted_image := TextureRect.new()
+	crafted_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	crafted_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crafted_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crafted_image.texture = _get_recipe_texture(crafted_object.recipe_id, "crafted")
+	crafted_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	crafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	object_image_container.add_child(crafted_image)
 
 	var points_label := Label.new()
 	points_label.text = ""
@@ -1532,13 +1544,13 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
 	reward_column.add_child(points_label)
 
+	await get_tree().create_timer(0.8).timeout
+
 	var image_tween := create_tween()
-	image_tween.set_parallel(true)
-	image_tween.tween_property(object_image, "modulate:a", 1.0, 0.85)
-	image_tween.tween_property(object_image, "scale", Vector2(1.12, 1.12), 0.95).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	image_tween.tween_property(crafted_image, "modulate:a", 1.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await image_tween.finished
 
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.2).timeout
 
 	var final_score: float = active_player.get_score_points()
 	var earned_points: float = float(crafted_object.points_x2) / 2.0
