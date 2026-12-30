@@ -698,20 +698,11 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card), 20.0, false, 2.0)
-
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
-			if not has_drawn_this_turn or (not card_can_be_selected and not card_is_selected):
-				var disabled_overlay := ColorRect.new()
-				disabled_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				disabled_overlay.offset_left = 2.0
-				disabled_overlay.offset_top = 20.0
-				disabled_overlay.offset_right = -2.0
-				disabled_overlay.offset_bottom = -20.0
-				disabled_overlay.color = Color(0.0, 0.0, 0.0, 0.58)
-				disabled_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				card_button.add_child(disabled_overlay)
+			var card_image: TextureRect = _add_button_image(card_button, _get_card_texture(card), 20.0, false, 2.0)
+			if card_image != null and (not has_drawn_this_turn or (not card_can_be_selected and not card_is_selected)):
+				card_image.modulate = Color(0.42, 0.42, 0.42, 1.0)
 
 			if is_turn_timer_active and timer_remaining <= 5.0:
 				_pulse_hand_card(card_button)
@@ -1408,10 +1399,10 @@ func _apply_hand_card_style(card_button: Button) -> void:
 	card_button.add_theme_stylebox_override("pressed", pressed_style)
 	card_button.add_theme_stylebox_override("disabled", disabled_style)
 
-func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true, horizontal_inset: float = -1.0) -> void:
+func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true, horizontal_inset: float = -1.0) -> TextureRect:
 	if image_texture == null:
 		target_button.text = "Imagen no disponible"
-		return
+		return null
 
 	target_button.text = ""
 	var image := TextureRect.new()
@@ -1431,6 +1422,7 @@ func _add_button_image(target_button: Button, image_texture: Texture2D, inset: f
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_button.add_child(image)
+	return image
 
 
 func _get_card_texture(card: CardInstance) -> Texture2D:
