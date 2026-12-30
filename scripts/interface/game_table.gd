@@ -1365,10 +1365,10 @@ func _apply_hand_card_style(card_button: Button) -> void:
 	normal_style.set_border_width_all(0)
 
 	var hover_style := normal_style.duplicate() as StyleBoxFlat
-	hover_style.bg_color = Color(0.48, 0.32, 0.12, 0.88)
+	hover_style.bg_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.82)
 	hover_style.set_border_width_all(3)
-	hover_style.border_color = Color(1.0, 0.82, 0.38, 1.0)
-	hover_style.shadow_color = Color(1.0, 0.72, 0.22, 0.55)
+	hover_style.border_color = active_player_color.lightened(0.35)
+	hover_style.shadow_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.55)
 	hover_style.shadow_size = 8
 
 	var pressed_style := hover_style.duplicate() as StyleBoxFlat
