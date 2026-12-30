@@ -1274,10 +1274,12 @@ func _open_timing_minigame(craft_info: Dictionary) -> void:
 	pending_craft_points_x2 = int(craft_info["points_x2"])
 
 	var average_value: float = float(craft_info["average_value"])
-	var difficulty: float = clampf((average_value - 2.0) / 2.5, 0.0, 1.0)
-	timing_target_width = lerpf(0.34, 0.15, difficulty)
+	var difficulty: float = clampf((average_value - 3.0) / 5.0, 0.0, 1.0)
+
+	# Las piezas baratas tienen una zona de acierto amplia; las caras, una más estrecha.
+	timing_target_width = lerpf(0.46, 0.12, difficulty)
 	timing_perfect_width = timing_target_width * 0.28
-	timing_cursor_speed = lerpf(0.72, 1.55, difficulty)
+	timing_cursor_speed = lerpf(0.65, 1.65, difficulty)
 	timing_cursor_position = 0.0
 	timing_cursor_direction = 1.0
 	timing_success_count = 0
