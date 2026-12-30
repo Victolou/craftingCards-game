@@ -1129,7 +1129,7 @@ func _load_texture(path: String) -> Texture2D:
 
 func _apply_hand_card_style(card_button: Button) -> void:
 	var normal_style := StyleBoxFlat.new()
-	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.9)
+	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
 	normal_style.set_corner_radius_all(14)
 	normal_style.set_border_width_all(0)
 
