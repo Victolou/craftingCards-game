@@ -1167,6 +1167,10 @@ func _configure_visual_resources() -> void:
 	game_theme.set_color("font_outline_color", "Label", contorno_oscuro)
 	game_theme.set_constant("outline_size", "Label", 5)
 
+	game_theme.set_color("default_color", "RichTextLabel", texto_dorado)
+	game_theme.set_color("font_outline_color", "RichTextLabel", contorno_oscuro)
+	game_theme.set_constant("outline_size", "RichTextLabel", 5)
+
 	game_theme.set_color("font_color", "Button", texto_dorado)
 	game_theme.set_color("font_hover_color", "Button", Color(1.0, 0.96, 0.78, 1.0))
 	game_theme.set_color("font_pressed_color", "Button", Color(0.9, 0.76, 0.42, 1.0))
