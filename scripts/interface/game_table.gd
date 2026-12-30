@@ -334,7 +334,19 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		var recipe_title_row := HBoxContainer.new()
 		recipe_title_row.add_theme_constant_override("separation", 7)
 		recipe_text_column.add_child(recipe_title_row)
-		recipe_title_row.add_child(marker)
+				recipe_title_row.add_child(marker)
+
+		var enchantment_marker := Panel.new()
+		enchantment_marker.custom_minimum_size = Vector2(15, 15)
+		enchantment_marker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		enchantment_marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		enchantment_marker.visible = false
+		var enchantment_marker_style := StyleBoxFlat.new()
+		enchantment_marker_style.bg_color = RECIPE_COLOR_UNCRAFTED
+		enchantment_marker_style.set_corner_radius_all(8)
+		enchantment_marker.add_theme_stylebox_override("panel", enchantment_marker_style)
+		enchantment_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		recipe_title_row.add_child(enchantment_marker)
 
 		var recipe_title := Label.new()
 		recipe_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -357,6 +369,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 		recipe_rows[recipe.recipe_id] = {
 			"marker": marker,
+			"enchantment_marker": enchantment_marker,
 			"image": recipe_image,
 			"title": recipe_title,
 			"label": recipe_label
@@ -809,6 +822,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 	for recipe in GameCatalog.get_recipe_definitions():
 		var row: Dictionary = recipe_rows[recipe.recipe_id]
 		var marker: Panel = row["marker"]
+		var enchantment_marker: Panel = row["enchantment_marker"]
 		var recipe_image: TextureRect = row["image"]
 		var recipe_label: Label = row["label"]
 		var crafted_object: CraftedObject
@@ -819,6 +833,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 				break
 
 		if crafted_object != null:
+			enchantment_marker.visible = false
 			_set_recipe_marker_color(marker, _get_player_color(game_state, crafted_object.owner_player_id))
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
@@ -826,6 +841,9 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		if game_state.enchanted_recipe_ids.has(recipe.recipe_id):
+			enchantment_marker.visible = game_state.enchanted_recipe_owner_ids.has(recipe.recipe_id)
+			if enchantment_marker.visible:
+				_set_recipe_marker_color(enchantment_marker, _get_player_color(game_state, int(game_state.enchanted_recipe_owner_ids[recipe.recipe_id])))
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
@@ -836,6 +854,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
+			enchantment_marker.visible = false
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
@@ -846,6 +865,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		_set_recipe_marker_color(marker, RECIPE_COLOR_UNCRAFTED)
+		enchantment_marker.visible = false
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = _get_recipe_material_text(recipe)
 
