@@ -531,6 +531,7 @@ func _refresh_interface() -> void:
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card_button.clip_contents = true
+		_apply_hand_card_style(card_button)
 
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
@@ -1124,6 +1125,29 @@ func _load_texture(path: String) -> Texture2D:
 
 	texture_cache[path] = loaded_texture
 	return loaded_texture
+
+
+func _apply_hand_card_style(card_button: Button) -> void:
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.12, 0.09, 0.06, 1.0)
+	normal_style.set_corner_radius_all(14)
+	normal_style.set_border_width_all(2)
+	normal_style.border_color = Color(0.42, 0.32, 0.19, 1.0)
+
+	var hover_style := normal_style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color(0.2, 0.15, 0.09, 1.0)
+	hover_style.border_color = Color(0.75, 0.59, 0.3, 1.0)
+
+	var pressed_style := normal_style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color(0.08, 0.06, 0.04, 1.0)
+
+	var disabled_style := normal_style.duplicate() as StyleBoxFlat
+	disabled_style.bg_color = Color(0.1, 0.08, 0.05, 1.0)
+
+	card_button.add_theme_stylebox_override("normal", normal_style)
+	card_button.add_theme_stylebox_override("hover", hover_style)
+	card_button.add_theme_stylebox_override("pressed", pressed_style)
+	card_button.add_theme_stylebox_override("disabled", disabled_style)
 
 
 func _add_button_image(target_button: Button, image_texture: Texture2D, inset: float = 0.0, fill_slot: bool = true) -> void:
