@@ -659,7 +659,6 @@ func _refresh_interface() -> void:
 	var game_border_style := game_border_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	if game_border_style != null:
 		game_border_style.border_color = active_player_color
-		turn_header_style.border_color = active_player_color
 	_apply_textured_button_style(completion_button)
 	_apply_textured_button_style(discard_button)
 	_apply_textured_button_style(undo_button)
