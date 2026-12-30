@@ -1083,7 +1083,22 @@ func _on_discard_pressed() -> void:
 func _configure_visual_resources() -> void:
 	var game_theme := Theme.new()
 	game_theme.default_font = load("res://assets/fonts/UncialAntiqua-Regular.ttf") as Font
-	game_theme.default_font_size = 18
+	game_theme.default_font_size = 22
+
+	var texto_dorado := Color(1.0, 0.9, 0.62, 1.0)
+	var contorno_oscuro := Color(0.05, 0.03, 0.01, 1.0)
+
+	game_theme.set_color("font_color", "Label", texto_dorado)
+	game_theme.set_color("font_outline_color", "Label", contorno_oscuro)
+	game_theme.set_constant("outline_size", "Label", 5)
+
+	game_theme.set_color("font_color", "Button", texto_dorado)
+	game_theme.set_color("font_hover_color", "Button", Color(1.0, 0.96, 0.78, 1.0))
+	game_theme.set_color("font_pressed_color", "Button", Color(0.9, 0.76, 0.42, 1.0))
+	game_theme.set_color("font_disabled_color", "Button", Color(0.72, 0.64, 0.45, 1.0))
+	game_theme.set_color("font_outline_color", "Button", contorno_oscuro)
+	game_theme.set_constant("outline_size", "Button", 5)
+
 	theme = game_theme
 
 
