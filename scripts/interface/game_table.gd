@@ -841,7 +841,6 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 
 		if crafted_object != null:
 			marker.visible = true
-			enchantment_marker.visible = true
 			_set_recipe_marker_color(marker, _get_player_color(game_state, crafted_object.owner_player_id))
 
 			recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "crafted")
@@ -864,7 +863,6 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 
 		if game_state.crafted_recipe_ids.has(recipe.recipe_id):
 			marker.visible = true
-			enchantment_marker.visible = true
 			for player in game_state.players:
 				if player.crafted_recipe_ids.has(recipe.recipe_id):
 					_set_recipe_marker_color(marker, _get_player_color(game_state, player.player_id))
@@ -875,7 +873,7 @@ func _update_recipe_status(game_state: GameState, active_player: PlayerState) ->
 			continue
 
 		_set_recipe_marker_color(marker, RECIPE_COLOR_UNCRAFTED)
-		enchantment_marker.visible = true
+		enchantment_marker.visible = false
 		recipe_image.texture = _get_recipe_texture(recipe.recipe_id, "uncrafted")
 		recipe_label.text = _get_recipe_material_text(recipe)
 
