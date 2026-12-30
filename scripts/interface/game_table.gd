@@ -574,8 +574,14 @@ func _refresh_interface() -> void:
 			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
 		else:
-			card_button.text = "Vacío"
+			card_button.text = "VACÍO"
 			card_button.disabled = true
+			card_button.add_theme_font_size_override("font_size", 22)
+			card_button.add_theme_color_override("font_color", Color(1.0, 0.9, 0.62, 1.0))
+			card_button.add_theme_color_override("font_disabled_color", Color(1.0, 0.9, 0.62, 1.0))
+			card_button.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 1.0))
+			card_button.add_theme_constant_override("outline_size", 5)
+			card_button.add_theme_color_override("icon_disabled_color", Color(1.0, 1.0, 1.0, 1.0))
 
 		hand_grid.add_child(card_button)
 
