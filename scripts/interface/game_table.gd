@@ -413,6 +413,15 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 
 func _create_score_panel(parent: VBoxContainer) -> void:
 	var score_panel := PanelContainer.new()
+	var score_panel_style := StyleBoxFlat.new()
+	score_panel_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	score_panel_style.set_corner_radius_all(14)
+	score_panel_style.set_border_width_all(0)
+	score_panel_style.content_margin_left = 18.0
+	score_panel_style.content_margin_right = 18.0
+	score_panel_style.content_margin_top = 14.0
+	score_panel_style.content_margin_bottom = 14.0
+	score_panel.add_theme_stylebox_override("panel", score_panel_style)
 	parent.add_child(score_panel)
 
 	var score_column := VBoxContainer.new()
