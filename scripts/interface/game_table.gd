@@ -24,6 +24,7 @@ var completion_button: Button
 var draw_button: Button
 var discard_pile_button: Button
 var discard_button: Button
+var undo_button: Button
 var discard_image: TextureRect
 var texture_cache: Dictionary = {}
 var sound_player: AudioStreamPlayer
@@ -238,6 +239,15 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	discard_button.pressed.connect(_on_discard_pressed)
 	_apply_textured_button_style(discard_button)
 	actions_row.add_child(discard_button)
+
+	undo_button = Button.new()
+	undo_button.text = "DESHACER"
+	undo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	undo_button.size_flags_stretch_ratio = 1.0
+	undo_button.custom_minimum_size = Vector2(0, 72)
+	undo_button.pressed.connect(_on_undo_pressed)
+	_apply_textured_button_style(undo_button)
+	actions_row.add_child(undo_button)
 
 
 
@@ -732,6 +742,7 @@ func _refresh_interface() -> void:
 
 	discard_button.disabled = selected_cards.size() != 1 or game_state.is_game_over or not has_drawn_this_turn
 	completion_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
+	undo_button.disabled = selected_cards.is_empty() or game_state.is_game_over or not has_drawn_this_turn
 
 	if game_state.is_game_over:
 		if game_state.is_draw:
@@ -1203,6 +1214,15 @@ func _on_pickup_discard_pressed() -> void:
 	_play_sound("pickup_card")
 	selected_cards.clear()
 	status_label.text = "%s ha recogido la última carta descartada." % active_player.player_name
+	_refresh_interface()
+
+
+func _on_undo_pressed() -> void:
+	if selected_cards.is_empty():
+		return
+
+	selected_cards.clear()
+	status_label.text = "Se han deseleccionado todas las cartas."
 	_refresh_interface()
 
 
