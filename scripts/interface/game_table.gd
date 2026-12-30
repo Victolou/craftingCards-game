@@ -131,11 +131,25 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	top_row.add_theme_constant_override("separation", 10)
 	parent.add_child(top_row)
 
+	var draw_panel := PanelContainer.new()
+	draw_panel.custom_minimum_size = Vector2(136, 0)
+	draw_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var draw_style := StyleBoxFlat.new()
+	draw_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	draw_style.set_corner_radius_all(14)
+	draw_style.set_border_width_all(0)
+	draw_style.content_margin_left = 10.0
+	draw_style.content_margin_right = 10.0
+	draw_style.content_margin_top = 10.0
+	draw_style.content_margin_bottom = 10.0
+	draw_panel.add_theme_stylebox_override("panel", draw_style)
+	top_row.add_child(draw_panel)
+
 	var draw_column := VBoxContainer.new()
 	draw_column.custom_minimum_size = Vector2(116, 0)
 	draw_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	draw_column.add_theme_constant_override("separation", 5)
-	top_row.add_child(draw_column)
+	draw_panel.add_child(draw_column)
 
 	draw_button = Button.new()
 	draw_button.text = ""
