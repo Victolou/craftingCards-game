@@ -33,6 +33,7 @@ var music_player: AudioStreamPlayer
 var selected_cards: Array[CardInstance] = []
 var active_player_color: Color = PLAYER_ONE_COLOR
 var completion_panel: PanelContainer
+var game_border_panel: Panel
 var has_drawn_this_turn: bool = false
 var timer_remaining: float = 0.0
 var is_initial_timer_active: bool = false
@@ -72,6 +73,21 @@ func _build_interface() -> void:
 	background.stretch_mode = TextureRect.STRETCH_SCALE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+
+	game_border_panel = Panel.new()
+	game_border_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	game_border_panel.offset_left = 8.0
+	game_border_panel.offset_top = 8.0
+	game_border_panel.offset_right = -8.0
+	game_border_panel.offset_bottom = -8.0
+	game_border_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var game_border_style := StyleBoxFlat.new()
+	game_border_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	game_border_style.set_border_width_all(6)
+	game_border_style.border_color = active_player_color
+	game_border_style.set_corner_radius_all(18)
+	game_border_panel.add_theme_stylebox_override("panel", game_border_style)
+	add_child(game_border_panel)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -638,6 +654,9 @@ func _refresh_interface() -> void:
 		return
 
 	active_player_color = _get_player_color(game_state, active_player.player_id)
+	var game_border_style := game_border_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if game_border_style != null:
+		game_border_style.border_color = active_player_color
 	_apply_textured_button_style(completion_button)
 	_apply_textured_button_style(discard_button)
 	_apply_textured_button_style(undo_button)
