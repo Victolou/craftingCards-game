@@ -176,6 +176,15 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 
 	var completion_panel := PanelContainer.new()
 	completion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var completion_style := StyleBoxFlat.new()
+	completion_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	completion_style.set_corner_radius_all(14)
+	completion_style.set_border_width_all(0)
+	completion_style.content_margin_left = 12.0
+	completion_style.content_margin_right = 12.0
+	completion_style.content_margin_top = 10.0
+	completion_style.content_margin_bottom = 10.0
+	completion_panel.add_theme_stylebox_override("panel", completion_style)
 	top_row.add_child(completion_panel)
 
 	var completion_column := VBoxContainer.new()
@@ -184,7 +193,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	completion_panel.add_child(completion_column)
 
 	var completion_title := Label.new()
-	completion_title.text = "COMPLETAR / CRAFTEAR"
+	completion_title.text = "COMPLETAR"
 	completion_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	completion_title.add_theme_font_size_override("font_size", 18)
 	completion_column.add_child(completion_title)
@@ -213,7 +222,7 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	parent.add_child(actions_row)
 
 	completion_button = Button.new()
-	completion_button.text = "Completar crafteo"
+	completion_button.text = "Completar"
 	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	completion_button.custom_minimum_size = Vector2(0, 42)
 	completion_button.pressed.connect(_on_complete_pressed)
