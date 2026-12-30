@@ -1547,17 +1547,17 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
 	reward_column.add_child(points_label)
 
-	# La imagen sin craftear aparece desde el principio y flota suavemente.
+	# Ambas versiones permanecen superpuestas y flotan al mismo tiempo.
 	var floating_tween := create_tween().set_loops()
 	floating_tween.set_trans(Tween.TRANS_SINE)
 	floating_tween.set_ease(Tween.EASE_IN_OUT)
 	floating_tween.tween_property(uncrafted_image, "offset_top", -12.0, 1.1)
 	floating_tween.parallel().tween_property(uncrafted_image, "offset_bottom", -12.0, 1.1)
+	floating_tween.parallel().tween_property(crafted_image, "offset_top", -12.0, 1.1)
+	floating_tween.parallel().tween_property(crafted_image, "offset_bottom", -12.0, 1.1)
 	floating_tween.tween_property(uncrafted_image, "offset_top", 0.0, 1.1)
 	floating_tween.parallel().tween_property(uncrafted_image, "offset_bottom", 0.0, 1.1)
-	floating_tween.tween_property(crafted_image, "offset_top", -12.0, 1.1)
-	floating_tween.parallel().tween_property(crafted_image, "offset_bottom", -12.0, 1.1)
-	floating_tween.tween_property(crafted_image, "offset_top", 0.0, 1.1)
+	floating_tween.parallel().tween_property(crafted_image, "offset_top", 0.0, 1.1)
 	floating_tween.parallel().tween_property(crafted_image, "offset_bottom", 0.0, 1.1)
 
 	await get_tree().create_timer(0.7).timeout
@@ -1566,7 +1566,6 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	var image_tween := create_tween()
 	image_tween.tween_property(crafted_image, "modulate:a", 1.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await image_tween.finished
-	floating_tween.kill()
 
 	await get_tree().create_timer(1.2).timeout
 
@@ -1593,6 +1592,7 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	var fade_tween := create_tween()
 	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 0.5)
 	await fade_tween.finished
+	floating_tween.kill()
 	reward_overlay.queue_free()
 
 	is_craft_reward_animation_active = false
