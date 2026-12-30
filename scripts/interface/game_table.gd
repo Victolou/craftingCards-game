@@ -737,7 +737,7 @@ func _can_select_card(card: CardInstance) -> bool:
 	return selected_cards.size() < 3
 
 
-func _get_player_color(game_state: GameState, player_id: String) -> Color:
+func _get_player_color(game_state: GameState, player_id: int) -> Color:
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
 		if player.player_id == player_id:
