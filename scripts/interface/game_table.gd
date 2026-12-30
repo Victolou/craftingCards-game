@@ -15,6 +15,7 @@ var turn_label: RichTextLabel
 var timer_label: Label
 var discard_label: Label
 var score_labels: Array[Label] = []
+var player_name_labels: Array[Label] = []
 
 var hand_grid: GridContainer
 var recipe_rows: Dictionary = {}
@@ -435,10 +436,20 @@ func _create_score_panel(parent: VBoxContainer) -> void:
 	score_column.add_child(title)
 
 	for player_index in range(2):
+		var score_row := HBoxContainer.new()
+		score_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		score_column.add_child(score_row)
+
+		var player_name_label := Label.new()
+		player_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		player_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		score_row.add_child(player_name_label)
+		player_name_labels.append(player_name_label)
+
 		var score_label := Label.new()
-		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		score_column.add_child(score_label)
+		score_row.add_child(score_label)
 		score_labels.append(score_label)
 
 
@@ -686,13 +697,15 @@ func _refresh_interface() -> void:
 		var score_color := PLAYER_ONE_SCORE_COLOR
 		if player_index == 1:
 			score_color = PLAYER_TWO_SCORE_COLOR
+		player_name_labels[player_index].add_theme_color_override("font_color", score_color)
+		player_name_labels[player_index].add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 1.0))
+		player_name_labels[player_index].add_theme_constant_override("outline_size", 5)
+		player_name_labels[player_index].text = "%s:" % player.player_name
+
 		score_labels[player_index].add_theme_color_override("font_color", score_color)
 		score_labels[player_index].add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 1.0))
 		score_labels[player_index].add_theme_constant_override("outline_size", 5)
-		score_labels[player_index].text = "%s:                              %s" % [
-			player.player_name,
-			score_text
-		]
+		score_labels[player_index].text = score_text
 
 	draw_button.disabled = has_drawn_this_turn or game_state.deck.is_empty() or game_state.is_game_over
 	if active_player.hand.size() >= PlayerState.MAX_HAND_SIZE:
