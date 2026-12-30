@@ -81,7 +81,6 @@ func _process(delta: float) -> void:
 
 		if timing_cursor != null and timing_track != null:
 			timing_cursor.position.x = timing_cursor_position * maxf(0.0, timing_track.size.x - timing_cursor.size.x)
-		return
 
 	if not is_turn_timer_active:
 		return
