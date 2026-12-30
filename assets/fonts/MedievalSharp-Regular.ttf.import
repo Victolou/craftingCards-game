@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b3ipjv6g44xbi"
-path="res://.godot/imported/UncialAntiqua-Regular.ttf-90bbe5e204d48850abd60d2c7994f931.fontdata"
+uid="uid://21joy4760vbe"
+path="res://.godot/imported/MedievalSharp-Regular.ttf-e22c9abdabfcb4fa340d0849f73aa98d.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/UncialAntiqua-Regular.ttf"
-dest_files=["res://.godot/imported/UncialAntiqua-Regular.ttf-90bbe5e204d48850abd60d2c7994f931.fontdata"]
+source_file="res://assets/fonts/MedievalSharp-Regular.ttf"
+dest_files=["res://.godot/imported/MedievalSharp-Regular.ttf-e22c9abdabfcb4fa340d0849f73aa98d.fontdata"]
 
 [params]
 
