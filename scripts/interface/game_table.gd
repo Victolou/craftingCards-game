@@ -223,14 +223,14 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	completion_button = Button.new()
 	completion_button.text = "Completar"
 	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	completion_button.custom_minimum_size = Vector2(0, 42)
+	completion_button.custom_minimum_size = Vector2(0, 64)
 	completion_button.pressed.connect(_on_complete_pressed)
 	_apply_textured_button_style(completion_button)
 	actions_row.add_child(completion_button)
 
 	discard_button = Button.new()
 	discard_button.text = "Descartar seleccionada"
-	discard_button.custom_minimum_size = Vector2(190, 42)
+	discard_button.custom_minimum_size = Vector2(190, 64)
 	discard_button.pressed.connect(_on_discard_pressed)
 	_apply_textured_button_style(discard_button)
 	actions_row.add_child(discard_button)
@@ -260,14 +260,14 @@ func _apply_textured_button_style(action_button: Button) -> void:
 
 	var normal_style := StyleBoxTexture.new()
 	normal_style.texture = button_texture
-	normal_style.texture_margin_left = 45.0
-	normal_style.texture_margin_right = 45.0
-	normal_style.texture_margin_top = 30.0
-	normal_style.texture_margin_bottom = 30.0
-	normal_style.content_margin_left = 18.0
-	normal_style.content_margin_right = 18.0
-	normal_style.content_margin_top = 8.0
-	normal_style.content_margin_bottom = 8.0
+	normal_style.texture_margin_left = 20.0
+	normal_style.texture_margin_right = 20.0
+	normal_style.texture_margin_top = 20.0
+	normal_style.texture_margin_bottom = 20.0
+	normal_style.content_margin_left = 12.0
+	normal_style.content_margin_right = 12.0
+	normal_style.content_margin_top = 10.0
+	normal_style.content_margin_bottom = 10.0
 
 	var hover_style := normal_style.duplicate() as StyleBoxTexture
 	hover_style.modulate_color = Color(1.25, 1.15, 0.85, 1.0)
