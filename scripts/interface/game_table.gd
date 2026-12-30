@@ -186,12 +186,6 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	completion_column.add_theme_constant_override("separation", 10)
 	completion_panel.add_child(completion_column)
 
-	var completion_title := Label.new()
-	completion_title.text = "COMPLETAR"
-	completion_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	completion_title.add_theme_font_size_override("font_size", 18)
-	completion_column.add_child(completion_title)
-
 	var slots_row := HBoxContainer.new()
 	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	slots_row.add_theme_constant_override("separation", 8)
