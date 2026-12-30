@@ -94,7 +94,7 @@ func _build_interface() -> void:
 	turn_header_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
 	turn_header_style.set_border_width_all(3)
 	turn_header_style.border_color = active_player_color
-	turn_header_style.set_corner_radius_all(0)
+	turn_header_style.set_corner_radius_all(12)
 	turn_header_style.content_margin_left = 10.0
 	turn_header_style.content_margin_right = 10.0
 	turn_header_style.content_margin_top = 4.0
