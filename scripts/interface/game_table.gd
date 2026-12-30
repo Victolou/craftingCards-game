@@ -230,7 +230,7 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	actions_row.add_child(completion_button)
 
 	discard_button = Button.new()
-	discard_button.text = "Descartar seleccionada"
+	discard_button.text = "Descartar"
 	discard_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	discard_button.size_flags_stretch_ratio = 1.0
 	discard_button.custom_minimum_size = Vector2(0, 64)
