@@ -1542,7 +1542,8 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	points_label.text = ""
 	points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	points_label.add_theme_font_size_override("font_size", 40)
-	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
+	var player_points_color: Color = _get_player_color(game_controller.game_state, active_player.player_id)
+	points_label.add_theme_color_override("font_color", player_points_color)
 	reward_column.add_child(points_label)
 
 	# Ambas versiones permanecen superpuestas y flotan al mismo tiempo.
