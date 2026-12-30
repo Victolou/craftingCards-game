@@ -3,9 +3,9 @@ extends Control
 const HAND_SLOT_COUNT: int = 10
 const HAND_COLUMNS: int = 5
 const INITIAL_TURN_TIME: float = 60.0
-const RECIPE_COLOR_UNCRAFTED: Color = Color(0.55, 0.55, 0.55, 1.0)
-const PLAYER_ONE_COLOR: Color = Color(0.141, 0.349, 0.651, 1.0)
-const PLAYER_TWO_COLOR: Color = Color(0.659, 0.196, 0.196, 1.0)
+const RECIPE_COLOR_UNCRAFTED: Color = Color(0.72, 0.72, 0.72, 1.0)
+const PLAYER_ONE_COLOR: Color = Color(0.20, 0.49, 0.91, 1.0)
+const PLAYER_TWO_COLOR: Color = Color(0.91, 0.24, 0.24, 1.0)
 const PLAYER_ONE_SCORE_COLOR: Color = Color(0.48, 0.70, 1.0, 1.0)
 const PLAYER_TWO_SCORE_COLOR: Color = Color(1.0, 0.52, 0.52, 1.0)
 
@@ -815,6 +815,8 @@ func _set_recipe_marker_color(marker: Panel, color: Color) -> void:
 	var marker_style := StyleBoxFlat.new()
 	marker_style.bg_color = color
 	marker_style.set_corner_radius_all(8)
+	marker_style.set_border_width_all(2)
+	marker_style.border_color = color.lightened(0.35)
 	marker.add_theme_stylebox_override("panel", marker_style)
 
 
