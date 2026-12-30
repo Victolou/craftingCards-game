@@ -139,7 +139,7 @@ func _build_interface() -> void:
 
 func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	var top_row := HBoxContainer.new()
-	top_row.custom_minimum_size = Vector2(0, 170)
+	top_row.custom_minimum_size = Vector2(0, 140)
 	top_row.add_theme_constant_override("separation", 10)
 	parent.add_child(top_row)
 
