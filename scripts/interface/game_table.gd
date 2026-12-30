@@ -143,6 +143,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_style.content_margin_top = 10.0
 	draw_style.content_margin_bottom = 10.0
 	draw_panel.add_theme_stylebox_override("panel", draw_style)
+	_configure_action_panel_hover(draw_panel, draw_style)
 	top_row.add_child(draw_panel)
 
 	var draw_column := VBoxContainer.new()
@@ -171,6 +172,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_style.content_margin_top = 10.0
 	discard_style.content_margin_bottom = 10.0
 	discard_panel.add_theme_stylebox_override("panel", discard_style)
+	_configure_action_panel_hover(discard_panel, discard_style)
 	top_row.add_child(discard_panel)
 
 	var discard_column := VBoxContainer.new()
@@ -280,6 +282,21 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	hand_grid.add_theme_constant_override("h_separation", 8)
 	hand_grid.add_theme_constant_override("v_separation", 8)
 	hand_column.add_child(hand_grid)
+
+
+func _configure_action_panel_hover(panel: PanelContainer, base_style: StyleBoxFlat) -> void:
+	var hover_style := base_style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.72)
+	panel.mouse_entered.connect(_on_action_panel_mouse_entered.bind(panel, hover_style))
+	panel.mouse_exited.connect(_on_action_panel_mouse_exited.bind(panel, base_style))
+
+
+func _on_action_panel_mouse_entered(panel: PanelContainer, hover_style: StyleBoxFlat) -> void:
+	panel.add_theme_stylebox_override("panel", hover_style)
+
+
+func _on_action_panel_mouse_exited(panel: PanelContainer, base_style: StyleBoxFlat) -> void:
+	panel.add_theme_stylebox_override("panel", base_style)
 
 
 func _create_recipe_panel(parent: VBoxContainer) -> void:
