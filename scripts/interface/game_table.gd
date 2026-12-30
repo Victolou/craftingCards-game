@@ -1501,44 +1501,44 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	reward_column.anchor_top = 0.5
 	reward_column.anchor_right = 0.5
 	reward_column.anchor_bottom = 0.5
-	reward_column.offset_left = -220.0
-	reward_column.offset_top = -230.0
-	reward_column.offset_right = 220.0
-	reward_column.offset_bottom = 230.0
+	reward_column.offset_left = -310.0
+	reward_column.offset_top = -290.0
+	reward_column.offset_right = 310.0
+	reward_column.offset_bottom = 290.0
 	reward_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward_column.add_theme_constant_override("separation", 14)
+	reward_column.add_theme_constant_override("separation", 24)
 	reward_overlay.add_child(reward_column)
 
 	var object_title := Label.new()
 	object_title.text = crafted_object.display_name.to_upper()
 	object_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	object_title.add_theme_font_size_override("font_size", 32)
+	object_title.add_theme_font_size_override("font_size", 42)
 	reward_column.add_child(object_title)
 
 	var object_image := TextureRect.new()
-	object_image.custom_minimum_size = Vector2(300.0, 250.0)
+	object_image.custom_minimum_size = Vector2(440.0, 360.0)
 	object_image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	object_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	object_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	object_image.texture = _get_recipe_texture(crafted_object.recipe_id, "crafted")
 	object_image.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	object_image.scale = Vector2(0.65, 0.65)
+	object_image.scale = Vector2(0.45, 0.45)
 	reward_column.add_child(object_image)
 
 	var points_label := Label.new()
 	points_label.text = ""
 	points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	points_label.add_theme_font_size_override("font_size", 30)
+	points_label.add_theme_font_size_override("font_size", 40)
 	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
 	reward_column.add_child(points_label)
 
 	var image_tween := create_tween()
 	image_tween.set_parallel(true)
-	image_tween.tween_property(object_image, "modulate:a", 1.0, 0.45)
-	image_tween.tween_property(object_image, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	image_tween.tween_property(object_image, "modulate:a", 1.0, 0.85)
+	image_tween.tween_property(object_image, "scale", Vector2(1.12, 1.12), 0.95).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await image_tween.finished
 
-	await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(1.0).timeout
 
 	var final_score: float = active_player.get_score_points()
 	var earned_points: float = float(crafted_object.points_x2) / 2.0
@@ -1554,14 +1554,14 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 			],
 		initial_score,
 		final_score,
-		1.0
+		1.8
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await score_tween.finished
 
-	await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(1.5).timeout
 
 	var fade_tween := create_tween()
-	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 0.25)
+	fade_tween.tween_property(reward_overlay, "modulate:a", 0.0, 0.5)
 	await fade_tween.finished
 	reward_overlay.queue_free()
 
