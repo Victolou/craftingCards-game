@@ -369,7 +369,8 @@ func _create_score_panel(parent: VBoxContainer) -> void:
 
 	for player_index in range(2):
 		var score_label := Label.new()
-		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		score_column.add_child(score_label)
 		score_labels.append(score_label)
 
