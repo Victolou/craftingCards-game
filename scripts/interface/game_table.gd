@@ -143,6 +143,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_style.content_margin_top = 10.0
 	draw_style.content_margin_bottom = 10.0
 	draw_panel.add_theme_stylebox_override("panel", draw_style)
+	draw_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_configure_action_panel_hover(draw_panel, draw_style)
 	top_row.add_child(draw_panel)
 
@@ -150,12 +151,14 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_column.custom_minimum_size = Vector2(116, 0)
 	draw_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	draw_column.add_theme_constant_override("separation", 5)
+	draw_column.mouse_filter = Control.MOUSE_FILTER_PASS
 	draw_panel.add_child(draw_column)
 
 	draw_button = Button.new()
 	draw_button.text = ""
 	draw_button.custom_minimum_size = Vector2(112, 142)
 	draw_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	draw_button.mouse_filter = Control.MOUSE_FILTER_PASS
 	draw_button.pressed.connect(_on_draw_pressed)
 	draw_column.add_child(draw_button)
 	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
@@ -172,6 +175,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_style.content_margin_top = 10.0
 	discard_style.content_margin_bottom = 10.0
 	discard_panel.add_theme_stylebox_override("panel", discard_style)
+	discard_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_configure_action_panel_hover(discard_panel, discard_style)
 	top_row.add_child(discard_panel)
 
@@ -179,6 +183,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_column.custom_minimum_size = Vector2(116, 0)
 	discard_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	discard_column.add_theme_constant_override("separation", 5)
+	discard_column.mouse_filter = Control.MOUSE_FILTER_PASS
 	discard_panel.add_child(discard_column)
 
 	discard_pile_button = Button.new()
@@ -186,6 +191,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_pile_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	discard_pile_button.pressed.connect(_on_pickup_discard_pressed)
 	discard_pile_button.clip_contents = true
+	discard_pile_button.mouse_filter = Control.MOUSE_FILTER_PASS
 	discard_column.add_child(discard_pile_button)
 
 	discard_image = TextureRect.new()
