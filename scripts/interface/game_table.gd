@@ -632,7 +632,7 @@ func _refresh_interface() -> void:
 
 	for slot_index in range(HAND_SLOT_COUNT):
 		var card_button := Button.new()
-		card_button.custom_minimum_size = Vector2(104, 134)
+		card_button.custom_minimum_size = Vector2(110, 142)
 		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card_button.clip_contents = true
@@ -641,7 +641,7 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card), 0.0, false)
+			_add_button_image(card_button, _get_card_texture(card), 10.0, false)
 
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
