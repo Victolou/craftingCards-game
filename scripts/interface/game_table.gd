@@ -32,6 +32,7 @@ var music_player: AudioStreamPlayer
 
 var selected_cards: Array[CardInstance] = []
 var active_player_color: Color = PLAYER_ONE_COLOR
+var completion_panel: PanelContainer
 var has_drawn_this_turn: bool = false
 var timer_remaining: float = 0.0
 var is_initial_timer_active: bool = false
@@ -182,7 +183,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	discard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	discard_pile_button.add_child(discard_label)
 
-	var completion_panel := PanelContainer.new()
+	completion_panel = PanelContainer.new()
 	completion_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var completion_style := StyleBoxFlat.new()
 	completion_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
@@ -637,6 +638,9 @@ func _refresh_interface() -> void:
 		return
 
 	active_player_color = _get_player_color(game_state, active_player.player_id)
+	var completion_style := completion_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if completion_style != null:
+		completion_style.bg_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.5)
 	_apply_textured_button_style(completion_button)
 	_apply_textured_button_style(discard_button)
 	_apply_textured_button_style(undo_button)
