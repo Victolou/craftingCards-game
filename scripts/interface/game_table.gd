@@ -633,8 +633,8 @@ func _refresh_interface() -> void:
 
 	for slot_index in range(HAND_SLOT_COUNT):
 		var card_button := Button.new()
-		card_button.custom_minimum_size = Vector2(110, 142)
-		card_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card_button.custom_minimum_size = Vector2(100, 142)
+		card_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		card_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card_button.clip_contents = true
 		_apply_hand_card_style(card_button)
