@@ -150,7 +150,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	_apply_action_button_style(draw_button)
 	draw_button.pressed.connect(_on_draw_pressed)
 	top_row.add_child(draw_button)
-	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 10.0, false)
+	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 4.0, false)
 
 	discard_pile_button = Button.new()
 	discard_pile_button.custom_minimum_size = Vector2(120, 170)
@@ -162,10 +162,10 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 
 	discard_image = TextureRect.new()
 	discard_image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	discard_image.offset_left = 10.0
-	discard_image.offset_top = 10.0
-	discard_image.offset_right = -10.0
-	discard_image.offset_bottom = -10.0
+	discard_image.offset_left = 4.0
+	discard_image.offset_top = 4.0
+	discard_image.offset_right = -4.0
+	discard_image.offset_bottom = -4.0
 	discard_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	discard_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	discard_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -295,10 +295,10 @@ func _apply_action_button_style(action_button: Button) -> void:
 	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
 	normal_style.set_corner_radius_all(14)
 	normal_style.set_border_width_all(0)
-	normal_style.content_margin_left = 10.0
-	normal_style.content_margin_right = 10.0
-	normal_style.content_margin_top = 10.0
-	normal_style.content_margin_bottom = 10.0
+	normal_style.content_margin_left = 4.0
+	normal_style.content_margin_right = 4.0
+	normal_style.content_margin_top = 4.0
+	normal_style.content_margin_bottom = 4.0
 
 	var hover_style := normal_style.duplicate() as StyleBoxFlat
 	hover_style.bg_color = Color(0.48, 0.32, 0.12, 0.88)
