@@ -145,11 +145,25 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	draw_column.add_child(draw_button)
 	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 0.0, false)
 
+	var discard_panel := PanelContainer.new()
+	discard_panel.custom_minimum_size = Vector2(136, 0)
+	discard_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var discard_style := StyleBoxFlat.new()
+	discard_style.bg_color = Color(0.0, 0.0, 0.0, 0.5)
+	discard_style.set_corner_radius_all(14)
+	discard_style.set_border_width_all(0)
+	discard_style.content_margin_left = 10.0
+	discard_style.content_margin_right = 10.0
+	discard_style.content_margin_top = 10.0
+	discard_style.content_margin_bottom = 10.0
+	discard_panel.add_theme_stylebox_override("panel", discard_style)
+	top_row.add_child(discard_panel)
+
 	var discard_column := VBoxContainer.new()
 	discard_column.custom_minimum_size = Vector2(116, 0)
 	discard_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	discard_column.add_theme_constant_override("separation", 5)
-	top_row.add_child(discard_column)
+	discard_panel.add_child(discard_column)
 
 	discard_pile_button = Button.new()
 	discard_pile_button.custom_minimum_size = Vector2(112, 142)
