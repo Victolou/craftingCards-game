@@ -225,12 +225,14 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	completion_button.custom_minimum_size = Vector2(0, 42)
 	completion_button.pressed.connect(_on_complete_pressed)
+	_apply_textured_button_style(completion_button)
 	actions_row.add_child(completion_button)
 
 	discard_button = Button.new()
 	discard_button.text = "Descartar seleccionada"
 	discard_button.custom_minimum_size = Vector2(190, 42)
 	discard_button.pressed.connect(_on_discard_pressed)
+	_apply_textured_button_style(discard_button)
 	actions_row.add_child(discard_button)
 
 
@@ -251,6 +253,35 @@ func _create_hand_area(parent: VBoxContainer) -> void:
 	hand_grid.add_theme_constant_override("h_separation", 8)
 	hand_grid.add_theme_constant_override("v_separation", 8)
 	hand_column.add_child(hand_grid)
+
+
+func _apply_textured_button_style(action_button: Button) -> void:
+	var button_texture: Texture2D = _load_texture("res://assets/sprites/ui/buttons/rectangular.png")
+
+	var normal_style := StyleBoxTexture.new()
+	normal_style.texture = button_texture
+	normal_style.texture_margin_left = 45.0
+	normal_style.texture_margin_right = 45.0
+	normal_style.texture_margin_top = 30.0
+	normal_style.texture_margin_bottom = 30.0
+	normal_style.content_margin_left = 18.0
+	normal_style.content_margin_right = 18.0
+	normal_style.content_margin_top = 8.0
+	normal_style.content_margin_bottom = 8.0
+
+	var hover_style := normal_style.duplicate() as StyleBoxTexture
+	hover_style.modulate_color = Color(1.25, 1.15, 0.85, 1.0)
+
+	var pressed_style := normal_style.duplicate() as StyleBoxTexture
+	pressed_style.modulate_color = Color(0.78, 0.68, 0.48, 1.0)
+
+	var disabled_style := normal_style.duplicate() as StyleBoxTexture
+	disabled_style.modulate_color = Color(0.48, 0.48, 0.48, 0.75)
+
+	action_button.add_theme_stylebox_override("normal", normal_style)
+	action_button.add_theme_stylebox_override("hover", hover_style)
+	action_button.add_theme_stylebox_override("pressed", pressed_style)
+	action_button.add_theme_stylebox_override("disabled", disabled_style)
 
 
 func _apply_action_button_style(action_button: Button) -> void:
