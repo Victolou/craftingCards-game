@@ -335,7 +335,23 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 	recipe_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	recipe_panel.add_child(recipe_column)
 
-	for recipe in GameCatalog.get_recipe_definitions():
+	var recipe_order: Array[StringName] = [
+		&"sword",
+		&"bow",
+		&"staff",
+		&"mystic_pendant",
+		&"shield",
+		&"mystic_bracelet",
+		&"helmet",
+		&"robe",
+		&"leather_boots"
+	]
+	var recipes_by_id: Dictionary = {}
+	for recipe_definition in GameCatalog.get_recipe_definitions():
+		recipes_by_id[recipe_definition.recipe_id] = recipe_definition
+
+	for recipe_id in recipe_order:
+		var recipe: RecipeDefinition = recipes_by_id[recipe_id]
 		var recipe_row := HBoxContainer.new()
 		recipe_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		recipe_row.add_theme_constant_override("separation", 5)
