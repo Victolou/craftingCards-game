@@ -39,6 +39,22 @@ var timer_remaining: float = 0.0
 var is_initial_timer_active: bool = false
 var is_turn_timer_active: bool = false
 
+var timing_modal: Control
+var timing_track: Control
+var timing_cursor: ColorRect
+var timing_target: ColorRect
+var timing_perfect_target: ColorRect
+var timing_status_label: Label
+var timing_button: Button
+var is_timing_minigame_active: bool = false
+var timing_cursor_position: float = 0.0
+var timing_cursor_direction: float = 1.0
+var timing_cursor_speed: float = 1.0
+var timing_target_width: float = 0.24
+var timing_perfect_width: float = 0.08
+var pending_craft_name: String = ""
+var pending_craft_points_x2: int = 0
+
 
 func _ready() -> void:
 	_configure_visual_resources()
@@ -48,6 +64,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_timing_minigame_active:
+		timing_cursor_position += timing_cursor_direction * timing_cursor_speed * delta
+		if timing_cursor_position >= 1.0:
+			timing_cursor_position = 1.0
+			timing_cursor_direction = -1.0
+		elif timing_cursor_position <= 0.0:
+			timing_cursor_position = 0.0
+			timing_cursor_direction = 1.0
+
+		if timing_cursor != null and timing_track != null:
+			timing_cursor.position.x = timing_cursor_position * maxf(0.0, timing_track.size.x - timing_cursor.size.x)
+		return
+
 	if not is_turn_timer_active:
 		return
 
@@ -1171,6 +1200,226 @@ func _on_complete_pressed() -> void:
 			_refresh_interface()
 			return
 
+	var craft_info: Dictionary = _get_selected_craft_info(active_player)
+	if craft_info.is_empty():
+		_play_sound("incorrect")
+		status_label.text = "La combinación seleccionada no coincide con ninguna receta disponible."
+		_refresh_interface()
+		return
+
+	_open_timing_minigame(craft_info)
+
+
+func _get_selected_craft_info(active_player: PlayerState) -> Dictionary:
+	if selected_cards.size() != 3:
+		return {}
+
+	var selected_counts: Dictionary = {}
+	var points_x2: int = 0
+
+	for card in selected_cards:
+		if card == null or card.definition == null:
+			return {}
+		if not active_player.hand.has(card):
+			return {}
+		if card.definition.card_type != CardDefinition.CardType.MATERIAL:
+			return {}
+
+		var material_id: StringName = card.definition.material_id
+		if not selected_counts.has(material_id):
+			selected_counts[material_id] = 0
+		selected_counts[material_id] += 1
+		points_x2 += card.definition.points_x2
+
+	for recipe in GameCatalog.get_recipe_definitions():
+		if game_controller.game_state.crafted_recipe_ids.has(recipe.recipe_id):
+			continue
+		if selected_counts.size() != recipe.required_materials.size():
+			continue
+
+		var matches_recipe: bool = true
+		for material_id in recipe.required_materials:
+			if not selected_counts.has(material_id):
+				matches_recipe = false
+				break
+			if selected_counts[material_id] != recipe.required_materials[material_id]:
+				matches_recipe = false
+				break
+
+		if matches_recipe:
+			return {
+				"name": recipe.display_name,
+				"points_x2": points_x2,
+				"average_value": float(points_x2) / float(selected_cards.size())
+			}
+
+	return {}
+
+
+func _open_timing_minigame(craft_info: Dictionary) -> void:
+	if is_timing_minigame_active:
+		return
+
+	pending_craft_name = str(craft_info["name"])
+	pending_craft_points_x2 = int(craft_info["points_x2"])
+
+	var average_value: float = float(craft_info["average_value"])
+	var difficulty: float = clampf((average_value - 2.0) / 2.5, 0.0, 1.0)
+	timing_target_width = lerpf(0.34, 0.15, difficulty)
+	timing_perfect_width = timing_target_width * 0.28
+	timing_cursor_speed = lerpf(0.72, 1.55, difficulty)
+	timing_cursor_position = 0.0
+	timing_cursor_direction = 1.0
+	is_timing_minigame_active = true
+
+	timing_modal = Control.new()
+	timing_modal.name = "MinijuegoSincronizacion"
+	timing_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	timing_modal.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(timing_modal)
+
+	var dark_background := ColorRect.new()
+	dark_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dark_background.color = Color(0.0, 0.0, 0.0, 0.78)
+	dark_background.mouse_filter = Control.MOUSE_FILTER_STOP
+	timing_modal.add_child(dark_background)
+
+	var modal_panel := PanelContainer.new()
+	modal_panel.anchor_left = 0.5
+	modal_panel.anchor_top = 0.5
+	modal_panel.anchor_right = 0.5
+	modal_panel.anchor_bottom = 0.5
+	modal_panel.offset_left = -330.0
+	modal_panel.offset_top = -170.0
+	modal_panel.offset_right = 330.0
+	modal_panel.offset_bottom = 170.0
+	modal_panel.custom_minimum_size = Vector2(660.0, 340.0)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.10, 0.075, 0.045, 0.98)
+	panel_style.set_border_width_all(3)
+	panel_style.border_color = Color(0.72, 0.52, 0.22, 1.0)
+	panel_style.set_corner_radius_all(12)
+	panel_style.content_margin_left = 30.0
+	panel_style.content_margin_right = 30.0
+	panel_style.content_margin_top = 24.0
+	panel_style.content_margin_bottom = 24.0
+	modal_panel.add_theme_stylebox_override("panel", panel_style)
+	timing_modal.add_child(modal_panel)
+
+	var modal_column := VBoxContainer.new()
+	modal_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	modal_column.add_theme_constant_override("separation", 18)
+	modal_panel.add_child(modal_column)
+
+	var title := Label.new()
+	title.text = "¡PERFECCIONA EL CRAFTEO!"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	modal_column.add_child(title)
+
+	var description := Label.new()
+	description.text = "Pulsa GOLPEAR cuando el indicador entre en la zona verde."
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	description.add_theme_font_size_override("font_size", 18)
+	modal_column.add_child(description)
+
+	timing_track = Control.new()
+	timing_track.custom_minimum_size = Vector2(560.0, 58.0)
+	timing_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	modal_column.add_child(timing_track)
+
+	var track_background := ColorRect.new()
+	track_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	track_background.color = Color(0.12, 0.12, 0.12, 1.0)
+	timing_track.add_child(track_background)
+
+	timing_target = ColorRect.new()
+	timing_target.color = Color(0.12, 0.62, 0.24, 1.0)
+	timing_target.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timing_track.add_child(timing_target)
+
+	timing_perfect_target = ColorRect.new()
+	timing_perfect_target.color = Color(0.55, 1.0, 0.48, 1.0)
+	timing_perfect_target.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timing_track.add_child(timing_perfect_target)
+
+	timing_cursor = ColorRect.new()
+	timing_cursor.color = Color(1.0, 0.92, 0.58, 1.0)
+	timing_cursor.custom_minimum_size = Vector2(6.0, 58.0)
+	timing_cursor.size = Vector2(6.0, 58.0)
+	timing_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timing_track.add_child(timing_cursor)
+	timing_track.resized.connect(_update_timing_bar_layout)
+
+	timing_status_label = Label.new()
+	timing_status_label.text = "¡Prepara el golpe!"
+	timing_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	timing_status_label.add_theme_font_size_override("font_size", 18)
+	modal_column.add_child(timing_status_label)
+
+	timing_button = Button.new()
+	timing_button.text = "GOLPEAR"
+	timing_button.custom_minimum_size = Vector2(220.0, 58.0)
+	timing_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	timing_button.pressed.connect(_on_timing_strike_pressed)
+	_apply_textured_button_style(timing_button)
+	modal_column.add_child(timing_button)
+
+	_update_timing_bar_layout()
+
+
+func _update_timing_bar_layout() -> void:
+	if timing_track == null or timing_target == null or timing_perfect_target == null or timing_cursor == null:
+		return
+
+	var track_width: float = timing_track.size.x
+	var target_width: float = track_width * timing_target_width
+	var perfect_width: float = track_width * timing_perfect_width
+
+	timing_target.position = Vector2((track_width - target_width) * 0.5, 0.0)
+	timing_target.size = Vector2(target_width, timing_track.size.y)
+	timing_perfect_target.position = Vector2((track_width - perfect_width) * 0.5, 0.0)
+	timing_perfect_target.size = Vector2(perfect_width, timing_track.size.y)
+	timing_cursor.position = Vector2(timing_cursor_position * maxf(0.0, track_width - timing_cursor.size.x), 0.0)
+	timing_cursor.size.y = timing_track.size.y
+
+
+func _on_timing_strike_pressed() -> void:
+	if not is_timing_minigame_active:
+		return
+
+	var distance_to_center: float = absf(timing_cursor_position - 0.5)
+	if distance_to_center <= timing_perfect_width * 0.5:
+		timing_status_label.text = "¡PERFECTO! Has dominado el crafteo."
+		_finish_timing_minigame(true, true)
+	elif distance_to_center <= timing_target_width * 0.5:
+		timing_status_label.text = "¡Buen golpe! Crafteo completado."
+		_finish_timing_minigame(true, false)
+	else:
+		_play_sound("incorrect")
+		timing_status_label.text = "¡Fallo! Conservas los materiales. Vuelve a intentarlo."
+		_finish_timing_minigame(false, false)
+
+
+func _finish_timing_minigame(success: bool, perfect: bool) -> void:
+	is_timing_minigame_active = false
+	if timing_modal != null:
+		timing_modal.queue_free()
+	timing_modal = null
+	timing_track = null
+	timing_cursor = null
+	timing_target = null
+	timing_perfect_target = null
+	timing_status_label = null
+	timing_button = null
+
+	if not success:
+		status_label.text = "Has fallado el minijuego. Los materiales siguen en tu mano; puedes volver a completar."
+		_refresh_interface()
+		return
+
+	var game_state: GameState = game_controller.game_state
+	var active_player: PlayerState = game_state.get_active_player()
 	var crafted_object: CraftedObject = game_controller.craft_selected_cards_for_player(active_player, selected_cards)
 	if crafted_object == null:
 		_play_sound("incorrect")
@@ -1190,7 +1439,10 @@ func _on_complete_pressed() -> void:
 			status_label.text = "%s se ha quedado sin cartas y gana la ronda: obtiene 10 puntos de bonificación. Comienza la ronda %d." % [active_player.player_name, game_state.round_number]
 		_start_initial_turn_timer()
 	else:
-		status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
+		if perfect:
+			status_label.text = "¡Crafteo perfecto! %s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
+		else:
+			status_label.text = "%s ha fabricado %s." % [active_player.player_name, crafted_object.display_name]
 	_refresh_interface()
 
 
