@@ -641,17 +641,17 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card), 8.0, false)
+			_add_button_image(card_button, _get_card_texture(card), 3.0, false)
 
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
 			if not has_drawn_this_turn or (not card_can_be_selected and not card_is_selected):
 				var disabled_overlay := ColorRect.new()
 				disabled_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				disabled_overlay.offset_left = 8.0
-				disabled_overlay.offset_top = 8.0
-				disabled_overlay.offset_right = -8.0
-				disabled_overlay.offset_bottom = -8.0
+				disabled_overlay.offset_left = 3.0
+				disabled_overlay.offset_top = 3.0
+				disabled_overlay.offset_right = -3.0
+				disabled_overlay.offset_bottom = -3.0
 				disabled_overlay.color = Color(0.0, 0.0, 0.0, 0.58)
 				disabled_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(disabled_overlay)
@@ -765,10 +765,10 @@ func _refresh_player_name_colors() -> void:
 func _pulse_hand_card(card_button: Button) -> void:
 	var pulse_overlay := ColorRect.new()
 	pulse_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pulse_overlay.offset_left = 8.0
-	pulse_overlay.offset_top = 8.0
-	pulse_overlay.offset_right = -8.0
-	pulse_overlay.offset_bottom = -8.0
+	pulse_overlay.offset_left = 3.0
+	pulse_overlay.offset_top = 3.0
+	pulse_overlay.offset_right = -3.0
+	pulse_overlay.offset_bottom = -3.0
 	pulse_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
 	pulse_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_button.add_child(pulse_overlay)
