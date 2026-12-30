@@ -733,7 +733,7 @@ func _refresh_interface() -> void:
 				selection_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				card_button.add_child(selection_label)
 
-			card_button.disabled = game_state.is_game_over or not has_drawn_this_turn
+			card_button.disabled = game_state.is_game_over
 			card_button.pressed.connect(_on_hand_card_pressed.bind(card))
 		else:
 			card_button.text = "VACÍO"
