@@ -33,7 +33,7 @@ var music_player: AudioStreamPlayer
 var selected_cards: Array[CardInstance] = []
 var active_player_color: Color = PLAYER_ONE_COLOR
 var completion_panel: PanelContainer
-var game_border_panel: Panel
+var turn_header_panel: PanelContainer
 var has_drawn_this_turn: bool = false
 var timer_remaining: float = 0.0
 var is_initial_timer_active: bool = false
@@ -74,21 +74,6 @@ func _build_interface() -> void:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 
-	game_border_panel = Panel.new()
-	game_border_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	game_border_panel.offset_left = 0.0
-	game_border_panel.offset_top = 0.0
-	game_border_panel.offset_right = 0.0
-	game_border_panel.offset_bottom = 0.0
-	game_border_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var game_border_style := StyleBoxFlat.new()
-	game_border_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	game_border_style.set_border_width_all(0)
-	game_border_style.border_width_top = 3
-	game_border_style.border_color = active_player_color
-	game_border_style.set_corner_radius_all(0)
-	game_border_panel.add_theme_stylebox_override("panel", game_border_style)
-	add_child(game_border_panel)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,9 +87,24 @@ func _build_interface() -> void:
 	main_column.add_theme_constant_override("separation", 10)
 	margin.add_child(main_column)
 
+	turn_header_panel = PanelContainer.new()
+	turn_header_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	turn_header_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var turn_header_style := StyleBoxFlat.new()
+	turn_header_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	turn_header_style.set_border_width_all(3)
+	turn_header_style.border_color = active_player_color
+	turn_header_style.set_corner_radius_all(0)
+	turn_header_style.content_margin_left = 10.0
+	turn_header_style.content_margin_right = 10.0
+	turn_header_style.content_margin_top = 4.0
+	turn_header_style.content_margin_bottom = 4.0
+	turn_header_panel.add_theme_stylebox_override("panel", turn_header_style)
+	main_column.add_child(turn_header_panel)
+
 	var header := HBoxContainer.new()
 	header.alignment = BoxContainer.ALIGNMENT_CENTER
-	main_column.add_child(header)
+	turn_header_panel.add_child(header)
 
 	timer_label = Label.new()
 	timer_label.text = "TIEMPO: —"
@@ -655,9 +655,9 @@ func _refresh_interface() -> void:
 		return
 
 	active_player_color = _get_player_color(game_state, active_player.player_id)
-	var game_border_style := game_border_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	if game_border_style != null:
-		game_border_style.border_color = active_player_color
+	var turn_header_style := turn_header_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if turn_header_style != null:
+		turn_header_style.border_color = active_player_color
 	_apply_textured_button_style(completion_button)
 	_apply_textured_button_style(discard_button)
 	_apply_textured_button_style(undo_button)
