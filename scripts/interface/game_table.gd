@@ -221,7 +221,7 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	parent.add_child(actions_row)
 
 	completion_button = Button.new()
-	completion_button.text = "Completar"
+	completion_button.text = "COMPLETAR"
 	completion_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	completion_button.size_flags_stretch_ratio = 1.0
 	completion_button.custom_minimum_size = Vector2(0, 72)
@@ -230,7 +230,7 @@ func _create_bottom_actions(parent: VBoxContainer) -> void:
 	actions_row.add_child(completion_button)
 
 	discard_button = Button.new()
-	discard_button.text = "Descartar"
+	discard_button.text = "DESCARTAR"
 	discard_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	discard_button.size_flags_stretch_ratio = 1.0
 	discard_button.custom_minimum_size = Vector2(0, 72)
