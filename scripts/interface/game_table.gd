@@ -613,11 +613,10 @@ func _refresh_interface() -> void:
 
 	for player_index in range(game_state.players.size()):
 		var player: PlayerState = game_state.players[player_index]
-		var remaining_points: float = maxf(0.0, 100.0 - player.get_score_points())
-		score_labels[player_index].text = "%s: %s puntos · faltan %s" % [
+		var score_text := String.num(player.get_score_points(), 1).replace(".", ",")
+		score_labels[player_index].text = "%s: %s/100,0" % [
 			player.player_name,
-			str(player.get_score_points()),
-			str(remaining_points)
+			score_text
 		]
 
 	draw_button.disabled = has_drawn_this_turn or game_state.deck.is_empty() or game_state.is_game_over
