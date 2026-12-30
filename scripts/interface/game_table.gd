@@ -132,7 +132,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	parent.add_child(top_row)
 
 	draw_button = Button.new()
-	draw_button.custom_minimum_size = Vector2(136, 170)
+	draw_button.custom_minimum_size = Vector2(120, 170)
 	draw_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	draw_button.clip_contents = true
 	_apply_action_button_style(draw_button)
@@ -141,7 +141,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 	_add_button_image(draw_button, _load_texture("res://assets/sprites/cards/card_back.png"), 10.0, false)
 
 	discard_pile_button = Button.new()
-	discard_pile_button.custom_minimum_size = Vector2(136, 170)
+	discard_pile_button.custom_minimum_size = Vector2(120, 170)
 	discard_pile_button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	discard_pile_button.clip_contents = true
 	_apply_action_button_style(discard_pile_button)
@@ -193,7 +193,7 @@ func _create_action_and_completion_area(parent: VBoxContainer) -> void:
 
 	for slot_index in range(3):
 		var slot := TextureRect.new()
-		slot.custom_minimum_size = Vector2(105, 112)
+		slot.custom_minimum_size = Vector2(115, 112)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
