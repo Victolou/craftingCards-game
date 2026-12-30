@@ -642,7 +642,7 @@ func _refresh_interface() -> void:
 		if slot_index < active_player.hand.size():
 			var card: CardInstance = active_player.hand[slot_index]
 			card_button.tooltip_text = _get_card_display_text(card)
-			_add_button_image(card_button, _get_card_texture(card), 16.0, false, 8.0)
+			_add_button_image(card_button, _get_card_texture(card), 16.0, false, 5.0)
 
 			var card_is_selected: bool = selected_cards.has(card)
 			var card_can_be_selected: bool = _can_select_card(card)
