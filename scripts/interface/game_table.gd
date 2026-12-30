@@ -334,7 +334,7 @@ func _create_recipe_panel(parent: VBoxContainer) -> void:
 		var recipe_title_row := HBoxContainer.new()
 		recipe_title_row.add_theme_constant_override("separation", 7)
 		recipe_text_column.add_child(recipe_title_row)
-				recipe_title_row.add_child(marker)
+		recipe_title_row.add_child(marker)
 
 		var enchantment_marker := Panel.new()
 		enchantment_marker.custom_minimum_size = Vector2(15, 15)
