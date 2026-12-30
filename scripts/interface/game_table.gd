@@ -259,7 +259,11 @@ func _apply_action_button_style(action_button: Button) -> void:
 	normal_style.content_margin_bottom = 10.0
 
 	var hover_style := normal_style.duplicate() as StyleBoxFlat
-	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.72)
+	hover_style.bg_color = Color(0.48, 0.32, 0.12, 0.88)
+	hover_style.set_border_width_all(3)
+	hover_style.border_color = Color(1.0, 0.82, 0.38, 1.0)
+	hover_style.shadow_color = Color(1.0, 0.72, 0.22, 0.55)
+	hover_style.shadow_size = 8
 	var pressed_style := hover_style.duplicate() as StyleBoxFlat
 	var disabled_style := normal_style.duplicate() as StyleBoxFlat
 
