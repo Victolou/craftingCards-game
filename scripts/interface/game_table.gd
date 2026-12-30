@@ -1538,13 +1538,23 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	crafted_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	object_image_container.add_child(crafted_image)
 
+	var points_row := HBoxContainer.new()
+	points_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	points_row.add_theme_constant_override("separation", 0)
+	reward_column.add_child(points_row)
+
 	var points_label := Label.new()
 	points_label.text = ""
-	points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	points_label.add_theme_font_size_override("font_size", 40)
+	points_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.32, 1.0))
+	points_row.add_child(points_label)
+
+	var total_points_label := Label.new()
+	total_points_label.text = ""
+	total_points_label.add_theme_font_size_override("font_size", 40)
 	var player_points_color: Color = _get_player_color(game_controller.game_state, active_player.player_id)
-	points_label.add_theme_color_override("font_color", player_points_color)
-	reward_column.add_child(points_label)
+	total_points_label.add_theme_color_override("font_color", player_points_color)
+	points_row.add_child(total_points_label)
 
 	# Ambas versiones permanecen superpuestas y flotan al mismo tiempo.
 	var floating_tween := create_tween().set_loops()
@@ -1576,10 +1586,7 @@ func _play_craft_reward_animation(crafted_object: CraftedObject, active_player: 
 	var score_tween := create_tween()
 	score_tween.tween_method(
 		func(value: float) -> void:
-			points_label.text = "+%s puntos  ·  Total: %s" % [
-				String.num(earned_points, 1).replace(".", ","),
-				String.num(value, 1).replace(".", ",")
-			],
+			total_points_label.text = "  ·  Total: %s" % String.num(value, 1).replace(".", ","),
 		initial_score,
 		final_score,
 		1.8
