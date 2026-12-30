@@ -638,9 +638,6 @@ func _refresh_interface() -> void:
 		return
 
 	active_player_color = _get_player_color(game_state, active_player.player_id)
-	var completion_style := completion_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	if completion_style != null:
-		completion_style.bg_color = Color(active_player_color.r, active_player_color.g, active_player_color.b, 0.5)
 	_apply_textured_button_style(completion_button)
 	_apply_textured_button_style(discard_button)
 	_apply_textured_button_style(undo_button)
